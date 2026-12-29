@@ -2,13 +2,13 @@
 
 Setup guides for creating your own OAuth app with a provider and getting it approved, for developers who connect that provider to an AI agent through Composio. Each guide answers the questions you have before you start: where to begin, which approval gates apply to you, how long your own work takes versus how long you wait on the provider, what to prepare, what tends to block approval, and which steps a coding agent can do while you handle the rest. Every claim links to the page it came from, and anything nobody could confirm is labelled.
 
-- Live: {{LIVE_URL}}
-- Source: {{REPO_URL}}
+- Live: https://oauth-field-guide-steel.vercel.app
+- Source: https://github.com/Eshwaranand26/oauth-field-guide
 
 ## Try it in five minutes
 
 1. Open the **Google Workspace** guide and switch between its four paths. Internal-only use works the same day. Restricted Gmail scopes mean a paid third-party security assessment every year, and the guide shows where Google's own estimate and developer reports disagree.
-2. Go to **Generate a guide** and type an app that isn't in the library (for example `Calendly` or `docs.monday.com`). The agent streams its searches and the pages it reads, writes a draft in under a minute, then checks every quote against the page it cites. The draft gets a shareable link.
+2. Go to **Generate a guide** and type an app that isn't in the library (for example `Calendly` or `docs.monday.com`). The agent streams its searches and the pages it reads, writes a draft in about a minute, then checks every quote against the page it cites. The draft gets a shareable link.
 3. Open **How it's checked**. It has the fact-check sample, the review log for the agent-drafted Zoom guide, and the eval of the live agent against the library guides, including a first run that went badly and what changed after it.
 
 ## What's here
@@ -87,7 +87,7 @@ Runs 2 and 3 used the same code, and gate recall still moved from 7 to 5 dependi
 - The live agent's drafts are shallower than the library guides (about half the gate types, fewer steps). They're labelled as drafts.
 - The quote check covers the evidence, not the prose around it. In one Spotify run the draft quoted Spotify's own page saying up to 5 users can be added in Development Mode, the check verified that quote, and the summary still said 25. Read a draft's summary against its evidence.
 - Free-tier models are sometimes overloaded. The pipeline caps each call and fails over to a smaller model; if all are busy or out of quota, it says so and the library still works.
-- Generated drafts are cached for 14 days. Without the optional Upstash KV, a new draft's share link works only on the server instance that made it. Anywhere else it offers to generate the draft again. The committed sample drafts always work.
+- Generated drafts are cached for 14 days, in Upstash Redis when it's configured. Without it, a new draft lives only in the memory of the server that made it. On Vercel the share page runs as a separate function, so the link offers to generate the draft again instead. The committed sample drafts always work.
 - Provider rules change. Each guide shows the date it was checked, and `npm run reverify` is the cheap way to catch pages that changed.
 
 ## Run it locally
@@ -110,7 +110,7 @@ Keys: Gemini from https://aistudio.google.com/apikey, Tavily from https://app.ta
 
 **Cost.** One generated guide uses 7 Tavily searches (8 if it has to look for the official site) and one Gemini call. Tavily's free tier (1,000 searches a month) covers about 140 guides a month. Apps already in the library or generated in the last 14 days cost nothing. The public demo limits each IP address to 15 new guides a day and the whole site to 50, both configurable.
 
-**Deploying.** Works on Vercel as is. Set `GEMINI_API_KEY` and `TAVILY_API_KEY`; add Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) if you want every share link to persist. The generate route sets `maxDuration = 300`.
+**Deploying.** On Vercel, import the repo and set `GEMINI_API_KEY` and `TAVILY_API_KEY`. Then add Upstash Redis from the project's Storage tab (free); it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Without it, share links for new drafts don't work, because the share page and the generate route run as separate functions and don't share memory. The generate route sets `maxDuration = 300`.
 
 ## Layout
 

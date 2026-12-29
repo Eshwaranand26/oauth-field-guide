@@ -47,7 +47,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // A free model that hangs is worse than one that fails, so cap each call.
 // The first (strongest) model gets less time because it is the one most often overloaded.
 const CALL_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS ?? 60_000);
-const FIRST_TIMEOUT_MS = Number(process.env.GEMINI_FIRST_TIMEOUT_MS ?? 40_000);
+const FIRST_TIMEOUT_MS = Number(process.env.GEMINI_FIRST_TIMEOUT_MS ?? 25_000);
 
 export type LlmCallInfo = { model: string; ms: number; attempts: number };
 
