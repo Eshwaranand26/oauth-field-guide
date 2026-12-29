@@ -1,0 +1,212 @@
+{
+  "note": "Summary of each eval run, parsed from the console logs of npm run eval. eval-v1.json and eval.json hold the full first and latest runs.",
+  "runs": [
+    {
+      "run": 1,
+      "date": "2026-12-29",
+      "tiersMatched": 1,
+      "apps": 4,
+      "gatesFound": 3,
+      "gatesExpected": 15,
+      "quotesFound": 50,
+      "quotes": 54,
+      "note": "First run. Wrong official domains for Gmail and GitHub; most gates missed.",
+      "rows": [
+        {
+          "app": "github",
+          "library": "light-review",
+          "agent": "self-serve",
+          "gates": [
+            0,
+            2
+          ],
+          "quotes": [
+            10,
+            12
+          ],
+          "seconds": 54
+        },
+        {
+          "app": "google",
+          "library": "heavy",
+          "agent": "formal-review",
+          "gates": [
+            2,
+            6
+          ],
+          "quotes": [
+            16,
+            17
+          ],
+          "seconds": 13
+        },
+        {
+          "app": "microsoft",
+          "library": "light-review",
+          "agent": "self-serve",
+          "gates": [
+            0,
+            3
+          ],
+          "quotes": [
+            10,
+            10
+          ],
+          "seconds": 18
+        },
+        {
+          "app": "slack",
+          "library": "formal-review",
+          "agent": "formal-review",
+          "gates": [
+            1,
+            4
+          ],
+          "quotes": [
+            14,
+            15
+          ],
+          "seconds": 10
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "date": "2026-12-29",
+      "tiersMatched": 2,
+      "apps": 4,
+      "gatesFound": 7,
+      "gatesExpected": 15,
+      "quotesFound": 52,
+      "quotes": 57,
+      "note": "After the domain fix, the fourth (approval) search and the gate checklist in the prompt.",
+      "rows": [
+        {
+          "app": "github",
+          "library": "light-review",
+          "agent": "self-serve",
+          "gates": [
+            0,
+            2
+          ],
+          "quotes": [
+            7,
+            8
+          ],
+          "seconds": 52
+        },
+        {
+          "app": "google",
+          "library": "heavy",
+          "agent": "heavy",
+          "gates": [
+            3,
+            6
+          ],
+          "quotes": [
+            16,
+            17
+          ],
+          "seconds": 23
+        },
+        {
+          "app": "microsoft",
+          "library": "light-review",
+          "agent": "formal-review",
+          "gates": [
+            2,
+            3
+          ],
+          "quotes": [
+            15,
+            16
+          ],
+          "seconds": 18
+        },
+        {
+          "app": "slack",
+          "library": "formal-review",
+          "agent": "formal-review",
+          "gates": [
+            2,
+            4
+          ],
+          "quotes": [
+            14,
+            16
+          ],
+          "seconds": 11
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "date": "2026-12-29",
+      "tiersMatched": 2,
+      "apps": 4,
+      "gatesFound": 5,
+      "gatesExpected": 15,
+      "quotesFound": 57,
+      "quotes": 63,
+      "note": "Same code as run 2, plus quote re-attribution. Every draft was written by a flash-lite model because the larger free model was busy.",
+      "rows": [
+        {
+          "app": "github",
+          "library": "light-review",
+          "agent": "self-serve",
+          "gates": [
+            0,
+            2
+          ],
+          "quotes": [
+            8,
+            10
+          ],
+          "seconds": 12
+        },
+        {
+          "app": "google",
+          "library": "heavy",
+          "agent": "heavy",
+          "gates": [
+            3,
+            6
+          ],
+          "quotes": [
+            15,
+            19
+          ],
+          "seconds": 27
+        },
+        {
+          "app": "microsoft",
+          "library": "light-review",
+          "agent": "formal-review",
+          "gates": [
+            1,
+            3
+          ],
+          "quotes": [
+            18,
+            18
+          ],
+          "seconds": 18
+        },
+        {
+          "app": "slack",
+          "library": "formal-review",
+          "agent": "formal-review",
+          "gates": [
+            1,
+            4
+          ],
+          "quotes": [
+            16,
+            16
+          ],
+          "seconds": 13
+        }
+      ]
+    }
+  ]
+}

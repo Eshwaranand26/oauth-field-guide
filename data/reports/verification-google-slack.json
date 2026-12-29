@@ -1,0 +1,192 @@
+{
+  "items": [
+    {
+      "guide": "google",
+      "where": "gates[3].wait",
+      "claim": "Google estimates sensitive-scope verification at 10 business days in its FAQ and up to 10 days on the sensitive scope page, without a guarantee.",
+      "verdict": "confirmed",
+      "finding": "The FAQ table lists 10 business days for sensitive scope verification and says the estimates are not guaranteed and depend on developer responsiveness. The sensitive scope page says the process can take up to 10 days.",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en"
+    },
+    {
+      "guide": "google",
+      "where": "paths[2].wait",
+      "claim": "Sensitive-scope verification means 1 to 12 weeks of waiting, and the path verdict says to plan for 2 to 12 weeks.",
+      "verdict": "corrected",
+      "finding": "The 2026 forum threads the guide cites show sensitive-only reviews (spreadsheets, gmail.send) still pending with no resolution at about 8, 11 and 12 weeks, and none reports a finish time. So 12 weeks is a common case, not an upper bound. The guide's own summary and conflicts section say 12+ weeks.",
+      "url": "https://discuss.google.dev/raw/391690",
+      "fix": "wait.range = {min: 1, max: 16, unit: \"weeks\"}; add to wait.note: \"2026 forum threads show sensitive-only reviews still pending at 8 to 12 weeks with no resolution, so 12 weeks is not a ceiling.\" Verdict: \"...and plan for 2 to 16 weeks even though Google's FAQ estimates 10 business days.\"",
+      "applied": true,
+      "appliedNote": "Raised the wait to 1 to 16 weeks (basis judgment, note cites threads still pending at about 8, 11 and 12 weeks) and changed the verdict, summary and conflicts[0].takeaway to match."
+    },
+    {
+      "guide": "google",
+      "where": "gates[0]",
+      "claim": "An External app in Testing is limited to 100 test users, and test users' grants expire after 7 days unless the app requests only name, email and profile scopes.",
+      "verdict": "confirmed",
+      "finding": "Google's Manage App Audience page says Testing projects are limited to up to 100 test users, a test user uses quota once added, and test-user authorizations expire seven days after consent unless only name, email and profile are requested. The OAuth 2.0 overview gives the same 7-day refresh token rule.",
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en"
+    },
+    {
+      "guide": "google",
+      "where": "composio.callback",
+      "claim": "Composio's white-labeling guide says to register https://backend.composio.dev/api/v3/toolkits/auth/callback, while the Gmail toolkit page still prints the legacy /api/v1/auth-apps/add URL.",
+      "verdict": "confirmed",
+      "finding": "The white-labeling guide says to register the v3 callback, set the same URL as oauth_redirect_uri, and calls /api/v1/auth-apps/add a supported legacy callback. The Gmail toolkit page still tells users to add the v1 URL under Authorized redirect URIs.",
+      "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication"
+    },
+    {
+      "guide": "google",
+      "where": "recentChanges[5]",
+      "claim": "On November 24, 2026 Google made the Workspace MCP servers and CLI generally available, introduced Standard and Scaled tiers, set MCP enforcement for external AI agents from February 1, 2027 and Scaled Tier billing from April 1, 2027, and asked for agent clients to be marked as AI-powered.",
+      "verdict": "confirmed",
+      "finding": "The Workspace Updates post dated November 24, 2026 states each of these points, including selecting the AI-agent option on agent OAuth clients and using a separate client for non-agent features. A search for a later delay of the February 1, 2027 date found none.",
+      "url": "https://workspaceupdates.googleblog.com/2026/11/mcp-servers-cli-standardized-usage-tiers-now-available.html"
+    },
+    {
+      "guide": "google",
+      "where": "gates[7].requires[2]",
+      "claim": "The free Standard Tier caps Workspace MCP usage at 5,000 requests per day, per project, per product, and from February 1, 2027 external AI agents that call REST APIs directly are held to Standard Tier quotas.",
+      "verdict": "confirmed",
+      "finding": "Google's usage tiers page gives the 5,000 MCP requests per day, per project, per product cap, adds per-minute limits, and notes some MCP tools count as several requests. It also says REST-calling external AI agents are limited to Standard Tier quotas from February 1, 2027 whatever tier is selected.",
+      "url": "https://developers.google.com/workspace/guides/quota-usage-tiers?hl=en"
+    },
+    {
+      "guide": "google",
+      "where": "recentChanges[6]",
+      "claim": "Google's December 21, 2026 revision of the AI Tools Addendum added an exemption from the MCP requirement for tools certified by a Workspace administrator under the internal-use exception.",
+      "verdict": "corrected",
+      "finding": "The exemption is real, but comparing the live Addendum with the November 24, 2026 version shows the revision also widened Term 1 to tools that systematically retrieve user data for indexing, embedding or querying by an AI model. That matters for agents that build search indexes or memory from Gmail or Drive; gotchas[0] and steps[25] also omit it.",
+      "url": "https://workspace.google.com/terms/ai-tools/",
+      "fix": "Google revised the AI Tools Addendum: Term 1 now also covers tools that systematically retrieve user data for indexing, embedding or querying by an AI model, and it exempts tools certified by a Workspace administrator under the internal-use exception.",
+      "applied": true,
+      "appliedNote": "Confirmed against the November 24 version and added the widened Term 1 (indexing, embedding or querying by an AI model) to recentChanges[6], gotchas[0], steps[25] and gates[7].trigger, citing the old version as new source s32."
+    },
+    {
+      "guide": "google",
+      "where": "recentChanges[2]",
+      "claim": "Google's April 28, 2025 announcement moved OAuth pages to Google Auth Platform and said that from June 2025 client secrets are shown only at creation and clients inactive for six months are deleted.",
+      "verdict": "confirmed",
+      "finding": "The Google Developers Blog post dated April 28, 2025 says both changes start in June (no year given; the post date implies 2025). The current Manage OAuth Clients page confirms secrets are viewable once and six-month-inactive clients are deleted after a 30-day warning email.",
+      "url": "https://developers.googleblog.com/en/usability-and-safety-updates-to-google-auth-platform/"
+    },
+    {
+      "guide": "google",
+      "where": "paths[3].verdict",
+      "claim": "The yearly CASA lab fee for restricted scopes is roughly $540 to $9,000 depending on lab and assurance level.",
+      "verdict": "outdated",
+      "finding": "$540 was TAC Security's 2024 Tier 2 price from a forum post. Lab list prices read in December 2026 start at $675 (TAC Security AL1 Basic), and Eydle lists AL2 up to $9,000.",
+      "url": "https://www.stingrai.io/blog/google-casa-assessment-2026",
+      "fix": "Budget 2 to 4 months and a yearly CASA lab fee (roughly $675 to $9,000 depending on lab and assurance level), and take this path only if gmail.send, gmail.labels or drive.file can't deliver the feature.",
+      "applied": true,
+      "appliedNote": "Changed the CASA fee range from $540 to $675 at the low end, matching December 2026 lab list prices; the $9,000 top stays."
+    },
+    {
+      "guide": "google",
+      "where": "gates[5].cost",
+      "claim": "December 2026 lab list prices put CASA AL1 at $675 to $3,000 and AL2 at $3,000 to $9,000.",
+      "verdict": "corrected",
+      "finding": "Those figures come from two labs (TAC Security and Eydle) via Stingrai. Leviathan Security, another authorized lab, lists AL1 at $3,000, $4,500 or $6,000 depending on how soon it starts, so AL1 list prices run to $6,000. The AL2 range holds. The same understatement is in conflicts[1].takeaway ($700 to $3,000 at AL1).",
+      "url": "https://www.leviathansecurity.com/programs/google-casa-cloud-application-security-assessment",
+      "fix": "Paid by you to the lab; Google charges nothing. Google's Health API page says $500-$4,500 depending on complexity. Lab list prices read in December 2026: AL1 $675-$6,000 (TAC Security, Eydle, Leviathan), AL2 $3,000-$9,000. Annual.",
+      "applied": true,
+      "appliedNote": "Raised AL1 to $675-$6,000 in gates[5].cost and conflicts[1].takeaway, added a Leviathan conflict position, and cited its price page as new source s69."
+    },
+    {
+      "guide": "google",
+      "where": "gates[5].wait",
+      "claim": "A CASA assessment takes 2 to 6 weeks: 2-3 weeks for tier 2 and 4-6 weeks for tier 3, per Google's Health API page.",
+      "verdict": "confirmed",
+      "finding": "The Health API verification page gives 2-3 weeks for tier-2 and 4-6 weeks for tier-3 applications, still using the old tier names. Stingrai reports TAC Security quotes 2-3 weeks for AL1 and 2-4 weeks for AL2, which fits the same range.",
+      "url": "https://developers.google.com/health/app-verification?hl=en"
+    },
+    {
+      "guide": "slack",
+      "where": "gotchas[0]",
+      "claim": "For unlisted apps created after May 29, 2025 and new installs of older unlisted apps, conversations.history and conversations.replies run at Tier 1 (1 request per minute) with a maximum and default limit of 15.",
+      "verdict": "confirmed",
+      "finding": "The conversations.history reference, the rate limits page and the May 29, 2025 changelog all say this. Internal apps, Marketplace-approved apps and installs from before May 29, 2025 keep Tier 3 and a maximum limit of 999. Limits are per method, per workspace, per app.",
+      "url": "https://docs.slack.dev/reference/methods/conversations.history"
+    },
+    {
+      "guide": "slack",
+      "where": "recentChanges[6]",
+      "claim": "Slack's changelog once planned to apply Tier 1 history limits to existing unlisted installs on March 3, 2026, and Slack later removed that date.",
+      "verdict": "confirmed",
+      "finding": "The February 12, 2026 Wayback snapshot shows September 2, 2025 struck through and replaced by March 3, 2026; the live page says existing installs of unlisted apps will not be affected and gives no date. I could not check the 'by March 10, 2026' timing because the Wayback snapshot index was offline.",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"
+    },
+    {
+      "guide": "slack",
+      "where": "gates[1]",
+      "claim": "A Marketplace submission needs 10 or more active workspaces (used in the past 28 days, not sandboxes), kept for the whole review.",
+      "verdict": "confirmed",
+      "finding": "The review guide requires 10 or more active workspaces used in the past 28 days, the app guidelines exclude sandboxes, and the September 1, 2026 changelog says the app must stay at 10 or more for the entire review. WorkOS's August 27, 2026 post still cites 5, which is out of date.",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+    },
+    {
+      "guide": "slack",
+      "where": "recentChanges[10]",
+      "claim": "Since November 2, 2026, submissions from apps on fewer than 10 active workspaces and with fewer than 20 monthly active users are not reviewed and cannot be resubmitted for 30 days.",
+      "verdict": "confirmed",
+      "finding": "The November 2, 2026 changelog joins the two conditions with 'and', says such submissions will not be reviewed, and sets a 30-day resubmission lockout. It replaced an earlier test of fewer than 10 weekly active users.",
+      "url": "https://docs.slack.dev/changelog/2026/11/02/slack-marketplace-submission-criteria"
+    },
+    {
+      "guide": "slack",
+      "where": "paths[2].wait",
+      "claim": "Marketplace review takes 4 to 16 weeks after submission, based on Slack's ceilings of up to 10 business days for preliminary feedback and up to 10 weeks for functional review.",
+      "verdict": "confirmed",
+      "finding": "The review guide gives up to 10 business days preliminary and up to 10 weeks functional for new apps (6 weeks for published apps), says preliminary resubmissions reset queue position, and says Slack can't accelerate reviews. The 4-week floor and 16-week top are labeled judgment; I found no 2026 first-hand duration report (the Level Up Coding article returned 403).",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+    },
+    {
+      "guide": "slack",
+      "where": "composio.advice",
+      "claim": "Composio's Standard managed Slack app is Slack-approved with higher limits but does not receive four message triggers; the Legacy app receives them but is unapproved and gets lower limits.",
+      "verdict": "confirmed",
+      "finding": "The Composio Slack toolkit page says this and names SLACK_CHANNEL_MESSAGE_RECEIVED, SLACK_DIRECT_MESSAGE_RECEIVED, SLACK_RECEIVE_BOT_MESSAGE and SLACK_RECEIVE_MESSAGE. The Legacy-to-Standard migration guide confirms both managed app IDs, that an auth config can't switch managed apps, and that users must reconnect.",
+      "url": "https://docs.composio.dev/toolkits/slack"
+    },
+    {
+      "guide": "slack",
+      "where": "recentChanges[5]",
+      "claim": "On February 17, 2026 the Slack MCP server and Real-time Search API became generally available, assistant.search.context moved to granular search:read.* scopes, and both are limited to Marketplace and internal apps.",
+      "verdict": "confirmed",
+      "finding": "Slack's February 17, 2026 blog post announces general availability of both, the same-day changelog describes the move to search:read.* scopes, and the RTS API and MCP server pages say unlisted apps can't use them. The changelog entry itself doesn't use the words 'generally available'.",
+      "url": "https://docs.slack.dev/apis/web-api/real-time-search-api"
+    },
+    {
+      "guide": "slack",
+      "where": "composio.callback.instruction",
+      "claim": "Slack accepts up to 1000 redirect URLs, and a redirect_uri must keep a registered URL's scheme, host and port and may only add path segments below it.",
+      "verdict": "confirmed",
+      "finding": "The app manifest reference allows at most 1000 redirect URLs. Slack's OAuth guide says the redirect_uri must match or be a subdirectory of a configured Redirect URL, with examples rejecting a different scheme, host or port. The Composio Slack page does still print the v1 callback.",
+      "url": "https://docs.slack.dev/reference/app-manifest"
+    },
+    {
+      "guide": "slack",
+      "where": "gates[3]",
+      "claim": "Requesting search:read.*, any *:history scope, files:read, canvases:read, user-token groups:write, groups:write.invites, mpim:write, conversations.connect:write or admin.* triggers an enhanced Marketplace review.",
+      "verdict": "confirmed",
+      "finding": "The Marketplace guidelines list exactly these scopes as subject to enhanced review and say Slack is unlikely to approve broad message or file access without a clear use case.",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements"
+    },
+    {
+      "guide": "slack",
+      "where": "gotchas[8]",
+      "claim": "Since March 30, 2026 PKCE is self-serve; enabling it marks the app as a public client, can't be undone without Slack support, makes refresh tokens expire after 30 days, and stops desktop redirects requesting bot scopes.",
+      "verdict": "confirmed",
+      "finding": "The March 30, 2026 changelog states all four points.",
+      "url": "https://docs.slack.dev/changelog/2026/03/30/pkce"
+    },
+    {
+      "guide": "slack",
+      "where": "requirements[6]",
+      "claim": "Slack's API terms treat any app users could pay for, including a free app connected to a paid product, as commercial distribution that needs the Marketplace Agreement or a partner agreement, except an app built for a single third party.",
+      "verdict": "confirmed",
+      "finding": "The Slack API Terms of Service (effective October 10, 2025) define commercial distribution this way, require Marketplace submission or a Slack or Salesforce partner agreement, and exempt apps made for use only by a single third party.",
+      "url": "https://slack.com/terms-of-service/api"
+    }
+  ]
+}

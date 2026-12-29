@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-29",
+  "method": "The live agent was run once on each app that has a reviewed guide, typing what a developer would type. The table compares its hardest difficulty tier and the types of approval gate it found with the reviewed guide, and counts how many of its quotes were found on the cited page.",
+  "rows": [
+    {
+      "app": "GitHub",
+      "input": "GitHub",
+      "curatedTier": "light-review",
+      "generatedTier": "self-serve",
+      "gatesExpected": [
+        "admin-consent",
+        "marketplace-listing"
+      ],
+      "gatesFound": [],
+      "managedMatch": true,
+      "verified": 8,
+      "downgraded": 2,
+      "seconds": 11.559,
+      "model": "gemini-3.5-flash-lite",
+      "notes": "missed admin-consent, marketplace-listing; 1 paths, 3 steps (reviewed: 3, 9)"
+    },
+    {
+      "app": "Google Workspace",
+      "input": "Gmail",
+      "curatedTier": "heavy",
+      "generatedTier": "heavy",
+      "gatesExpected": [
+        "user-cap",
+        "verification",
+        "app-review",
+        "security-assessment",
+        "admin-consent",
+        "paid-tier"
+      ],
+      "gatesFound": [
+        "user-cap",
+        "app-review",
+        "security-assessment"
+      ],
+      "managedMatch": true,
+      "verified": 15,
+      "downgraded": 4,
+      "seconds": 26.941,
+      "model": "gemini-3.1-flash-lite",
+      "notes": "missed verification, admin-consent, paid-tier; 3 paths, 6 steps (reviewed: 4, 26)"
+    },
+    {
+      "app": "Microsoft 365",
+      "input": "Microsoft Outlook",
+      "curatedTier": "light-review",
+      "generatedTier": "formal-review",
+      "gatesExpected": [
+        "admin-consent",
+        "partner-program",
+        "verification"
+      ],
+      "gatesFound": [
+        "admin-consent"
+      ],
+      "managedMatch": true,
+      "verified": 18,
+      "downgraded": 0,
+      "seconds": 18.414,
+      "model": "gemini-3.1-flash-lite",
+      "notes": "missed partner-program, verification; added app-review; 2 paths, 6 steps (reviewed: 3, 17)"
+    },
+    {
+      "app": "Slack",
+      "input": "Slack",
+      "curatedTier": "formal-review",
+      "generatedTier": "formal-review",
+      "gatesExpected": [
+        "admin-consent",
+        "marketplace-listing",
+        "app-review",
+        "security-assessment"
+      ],
+      "gatesFound": [
+        "marketplace-listing"
+      ],
+      "managedMatch": true,
+      "verified": 16,
+      "downgraded": 0,
+      "seconds": 12.911,
+      "model": "gemini-3.1-flash-lite",
+      "notes": "missed admin-consent, app-review, security-assessment; added user-cap; 2 paths, 6 steps (reviewed: 3, 25)"
+    }
+  ]
+}

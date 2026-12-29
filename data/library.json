@@ -1,0 +1,879 @@
+{
+ "source": "https://composio.dev/auth",
+ "fetched": "2026-12-29",
+ "note": "The 100 entries on composio.dev/auth, minus one troubleshooting page and two extra Slack pages. Toolkits that share one provider OAuth app are grouped.",
+ "toolkits": [
+  {
+   "name": "Gmail",
+   "composioGuide": "https://composio.dev/auth/gmail",
+   "provider": "google"
+  },
+  {
+   "name": "Google Calendar",
+   "composioGuide": "https://composio.dev/auth/googlecalendar",
+   "provider": "google"
+  },
+  {
+   "name": "Google Super",
+   "composioGuide": "https://composio.dev/auth/googlesuper",
+   "provider": "google"
+  },
+  {
+   "name": "Google Apps",
+   "composioGuide": "https://composio.dev/auth/googleapps",
+   "provider": "google"
+  },
+  {
+   "name": "Google Drive",
+   "composioGuide": "https://composio.dev/auth/googledrive",
+   "provider": "google"
+  },
+  {
+   "name": "Outlook",
+   "composioGuide": "https://composio.dev/auth/outlook",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Slack",
+   "composioGuide": "https://composio.dev/auth/slack",
+   "provider": "slack"
+  },
+  {
+   "name": "Notion",
+   "composioGuide": "https://composio.dev/auth/notion",
+   "provider": "notion"
+  },
+  {
+   "name": "GitHub",
+   "composioGuide": "https://composio.dev/auth/github",
+   "provider": "github"
+  },
+  {
+   "name": "Google Sheets",
+   "composioGuide": "https://composio.dev/auth/googlesheets",
+   "provider": "google"
+  },
+  {
+   "name": "Microsoft Teams",
+   "composioGuide": "https://composio.dev/auth/microsoft_teams",
+   "provider": "microsoft"
+  },
+  {
+   "name": "HubSpot",
+   "composioGuide": "https://composio.dev/auth/hubspot",
+   "provider": "hubspot"
+  },
+  {
+   "name": "Facebook",
+   "composioGuide": "https://composio.dev/auth/facebook",
+   "provider": "facebook"
+  },
+  {
+   "name": "OneDrive",
+   "composioGuide": "https://composio.dev/auth/one_drive",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Linear",
+   "composioGuide": "https://composio.dev/auth/linear",
+   "provider": "linear"
+  },
+  {
+   "name": "Google Docs",
+   "composioGuide": "https://composio.dev/auth/googledocs",
+   "provider": "google"
+  },
+  {
+   "name": "Asana",
+   "composioGuide": "https://composio.dev/auth/asana",
+   "provider": "asana"
+  },
+  {
+   "name": "Confluence",
+   "composioGuide": "https://composio.dev/auth/confluence",
+   "provider": "atlassian"
+  },
+  {
+   "name": "Supabase",
+   "composioGuide": "https://composio.dev/auth/supabase",
+   "provider": "supabase"
+  },
+  {
+   "name": "Salesforce",
+   "composioGuide": "https://composio.dev/auth/salesforce",
+   "provider": "salesforce"
+  },
+  {
+   "name": "Airtable",
+   "composioGuide": "https://composio.dev/auth/airtable",
+   "provider": "airtable"
+  },
+  {
+   "name": "Google Tasks",
+   "composioGuide": "https://composio.dev/auth/googletasks",
+   "provider": "google"
+  },
+  {
+   "name": "Google Chat",
+   "composioGuide": "https://composio.dev/auth/google_chat",
+   "provider": "google"
+  },
+  {
+   "name": "Zoho Mail",
+   "composioGuide": "https://composio.dev/auth/zoho_mail",
+   "provider": "zoho"
+  },
+  {
+   "name": "Google Search Console",
+   "composioGuide": "https://composio.dev/auth/google-search-console",
+   "provider": "google"
+  },
+  {
+   "name": "YouTube",
+   "composioGuide": "https://composio.dev/auth/youtube",
+   "provider": "google"
+  },
+  {
+   "name": "SharePoint",
+   "composioGuide": "https://composio.dev/auth/share_point",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Dropbox",
+   "composioGuide": "https://composio.dev/auth/dropbox",
+   "provider": "dropbox"
+  },
+  {
+   "name": "Telegram",
+   "composioGuide": "https://composio.dev/auth/telegram",
+   "provider": "telegram"
+  },
+  {
+   "name": "Shopify",
+   "composioGuide": "https://composio.dev/auth/shopify",
+   "provider": "shopify"
+  },
+  {
+   "name": "Google Analytics",
+   "composioGuide": "https://composio.dev/auth/google-analytics",
+   "provider": "google"
+  },
+  {
+   "name": "Jira",
+   "composioGuide": "https://composio.dev/auth/jira",
+   "provider": "atlassian"
+  },
+  {
+   "name": "Google Ads",
+   "composioGuide": "https://composio.dev/auth/googleads",
+   "provider": "google"
+  },
+  {
+   "name": "Zoom",
+   "composioGuide": "https://composio.dev/auth/zoom",
+   "provider": "zoom"
+  },
+  {
+   "name": "Trello",
+   "composioGuide": "https://composio.dev/auth/trello",
+   "provider": "trello"
+  },
+  {
+   "name": "Stripe",
+   "composioGuide": "https://composio.dev/auth/stripe",
+   "provider": "stripe"
+  },
+  {
+   "name": "Instantly",
+   "composioGuide": "https://composio.dev/auth/instantly",
+   "provider": "instantly"
+  },
+  {
+   "name": "Pipedrive",
+   "composioGuide": "https://composio.dev/auth/pipedrive",
+   "provider": "pipedrive"
+  },
+  {
+   "name": "LinkedIn",
+   "composioGuide": "https://composio.dev/auth/linkedin",
+   "provider": "linkedin"
+  },
+  {
+   "name": "HighLevel Location",
+   "composioGuide": "https://composio.dev/auth/highlevel_location",
+   "provider": "highlevel-location"
+  },
+  {
+   "name": "Excel",
+   "composioGuide": "https://composio.dev/auth/excel",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Calendly",
+   "composioGuide": "https://composio.dev/auth/calendly",
+   "provider": "calendly"
+  },
+  {
+   "name": "Fathom",
+   "composioGuide": "https://composio.dev/auth/fathomai",
+   "provider": "fathomai"
+  },
+  {
+   "name": "Google Classroom",
+   "composioGuide": "https://composio.dev/auth/google_classroom",
+   "provider": "google"
+  },
+  {
+   "name": "Zoho CRM",
+   "composioGuide": "https://composio.dev/auth/zoho",
+   "provider": "zoho"
+  },
+  {
+   "name": "Xero",
+   "composioGuide": "https://composio.dev/auth/xero",
+   "provider": "xero"
+  },
+  {
+   "name": "Zendesk",
+   "composioGuide": "https://composio.dev/auth/zendesk",
+   "provider": "zendesk"
+  },
+  {
+   "name": "Apollo",
+   "composioGuide": "https://composio.dev/auth/apollo",
+   "provider": "apollo"
+  },
+  {
+   "name": "PostHog",
+   "composioGuide": "https://composio.dev/auth/posthog",
+   "provider": "posthog"
+  },
+  {
+   "name": "Google Maps",
+   "composioGuide": "https://composio.dev/auth/google_maps",
+   "provider": "google"
+  },
+  {
+   "name": "Canva",
+   "composioGuide": "https://composio.dev/auth/canva",
+   "provider": "canva"
+  },
+  {
+   "name": "Microsoft To Do",
+   "composioGuide": "https://composio.dev/auth/microsoft_todo",
+   "provider": "microsoft"
+  },
+  {
+   "name": "X (Twitter)",
+   "composioGuide": "https://composio.dev/auth/twitter",
+   "provider": "twitter"
+  },
+  {
+   "name": "Zoho Books",
+   "composioGuide": "https://composio.dev/auth/zoho_books",
+   "provider": "zoho"
+  },
+  {
+   "name": "Google Slides",
+   "composioGuide": "https://composio.dev/auth/googleslides",
+   "provider": "google"
+  },
+  {
+   "name": "GitLab",
+   "composioGuide": "https://composio.dev/auth/gitlab",
+   "provider": "gitlab"
+  },
+  {
+   "name": "Rocketlane",
+   "composioGuide": "https://composio.dev/auth/rocketlane",
+   "provider": "rocketlane"
+  },
+  {
+   "name": "Monday",
+   "composioGuide": "https://composio.dev/auth/monday",
+   "provider": "monday"
+  },
+  {
+   "name": "SharePoint Graph",
+   "composioGuide": "https://composio.dev/auth/sharepoint_graph",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Zoho Bigin",
+   "composioGuide": "https://composio.dev/auth/zoho_bigin",
+   "provider": "zoho"
+  },
+  {
+   "name": "Gorgias",
+   "composioGuide": "https://composio.dev/auth/gorgias",
+   "provider": "gorgias"
+  },
+  {
+   "name": "Google BigQuery",
+   "composioGuide": "https://composio.dev/auth/googlebigquery",
+   "provider": "google"
+  },
+  {
+   "name": "Bitbucket",
+   "composioGuide": "https://composio.dev/auth/bitbucket",
+   "provider": "bitbucket"
+  },
+  {
+   "name": "Zoho Desk",
+   "composioGuide": "https://composio.dev/auth/zoho_desk",
+   "provider": "zoho"
+  },
+  {
+   "name": "Google Contacts",
+   "composioGuide": "https://composio.dev/auth/googlecontacts",
+   "provider": "google"
+  },
+  {
+   "name": "OneNote",
+   "composioGuide": "https://composio.dev/auth/onenote",
+   "provider": "microsoft"
+  },
+  {
+   "name": "TickTick",
+   "composioGuide": "https://composio.dev/auth/ticktick",
+   "provider": "ticktick"
+  },
+  {
+   "name": "Google Merchant Center",
+   "composioGuide": "https://composio.dev/auth/google_merchant",
+   "provider": "google"
+  },
+  {
+   "name": "Gong",
+   "composioGuide": "https://composio.dev/auth/gong",
+   "provider": "gong"
+  },
+  {
+   "name": "Google Forms",
+   "composioGuide": "https://composio.dev/auth/googleforms",
+   "provider": "google"
+  },
+  {
+   "name": "Google Meet",
+   "composioGuide": "https://composio.dev/auth/googlemeet",
+   "provider": "google"
+  },
+  {
+   "name": "Zoho Inventory",
+   "composioGuide": "https://composio.dev/auth/zoho_inventory",
+   "provider": "zoho"
+  },
+  {
+   "name": "ServiceM8",
+   "composioGuide": "https://composio.dev/auth/servicem8",
+   "provider": "servicem8"
+  },
+  {
+   "name": "Dynamics 365",
+   "composioGuide": "https://composio.dev/auth/dynamics365",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Zoho Invoice",
+   "composioGuide": "https://composio.dev/auth/zoho_invoice",
+   "provider": "zoho"
+  },
+  {
+   "name": "Google Business Profile",
+   "composioGuide": "https://composio.dev/auth/google_business_profile",
+   "provider": "google"
+  },
+  {
+   "name": "PagerDuty",
+   "composioGuide": "https://composio.dev/auth/pagerduty",
+   "provider": "pagerduty"
+  },
+  {
+   "name": "Daytona",
+   "composioGuide": "https://composio.dev/auth/daytona",
+   "provider": "daytona"
+  },
+  {
+   "name": "Snowflake",
+   "composioGuide": "https://composio.dev/auth/snowflake",
+   "provider": "snowflake"
+  },
+  {
+   "name": "Google Admin",
+   "composioGuide": "https://composio.dev/auth/google_admin",
+   "provider": "google"
+  },
+  {
+   "name": "Google Photos",
+   "composioGuide": "https://composio.dev/auth/googlephotos",
+   "provider": "google"
+  },
+  {
+   "name": "Microsoft Power BI",
+   "composioGuide": "https://composio.dev/auth/microsoft_power_bi",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Microsoft PowerPoint",
+   "composioGuide": "https://composio.dev/auth/powerpoint",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Microsoft Word",
+   "composioGuide": "https://composio.dev/auth/word",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Microsoft Advertising",
+   "composioGuide": "https://composio.dev/auth/microsoft_advertising",
+   "provider": "microsoft"
+  },
+  {
+   "name": "DocuSign",
+   "composioGuide": "https://composio.dev/auth/docusign",
+   "provider": "docusign"
+  },
+  {
+   "name": "Google AdSense",
+   "composioGuide": "https://composio.dev/auth/google_adsense",
+   "provider": "google"
+  },
+  {
+   "name": "Microsoft Entra ID",
+   "composioGuide": "https://composio.dev/auth/microsoft_entra_id",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Workday",
+   "composioGuide": "https://composio.dev/auth/workday",
+   "provider": "workday"
+  },
+  {
+   "name": "NotebookLM",
+   "composioGuide": "https://composio.dev/auth/notebook_lm",
+   "provider": "google"
+  },
+  {
+   "name": "Ramp",
+   "composioGuide": "https://composio.dev/auth/ramp",
+   "provider": "ramp"
+  },
+  {
+   "name": "Google Data Studio",
+   "composioGuide": "https://composio.dev/auth/google_data_studio",
+   "provider": "google"
+  },
+  {
+   "name": "Azure Monitor Activity Log",
+   "composioGuide": "https://composio.dev/auth/azure_monitor_activity_log",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Plaid",
+   "composioGuide": "https://composio.dev/auth/plaid",
+   "provider": "plaid"
+  },
+  {
+   "name": "Microsoft Bookings",
+   "composioGuide": "https://composio.dev/auth/microsoft_bookings",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Microsoft 365",
+   "composioGuide": "https://composio.dev/auth/microsoft-365",
+   "provider": "microsoft"
+  },
+  {
+   "name": "Klaviyo",
+   "composioGuide": "https://composio.dev/auth/klaviyo",
+   "provider": "klaviyo"
+  }
+ ],
+ "providers": [
+  {
+   "id": "google",
+   "label": "Google Cloud OAuth client",
+   "toolkits": [
+    "Gmail",
+    "Google Calendar",
+    "Google Super",
+    "Google Apps",
+    "Google Drive",
+    "Google Sheets",
+    "Google Docs",
+    "Google Tasks",
+    "Google Chat",
+    "Google Search Console",
+    "YouTube",
+    "Google Analytics",
+    "Google Ads",
+    "Google Classroom",
+    "Google Maps",
+    "Google Slides",
+    "Google BigQuery",
+    "Google Contacts",
+    "Google Merchant Center",
+    "Google Forms",
+    "Google Meet",
+    "Google Business Profile",
+    "Google Admin",
+    "Google Photos",
+    "Google AdSense",
+    "NotebookLM",
+    "Google Data Studio"
+   ]
+  },
+  {
+   "id": "microsoft",
+   "label": "Microsoft Entra app registration",
+   "toolkits": [
+    "Outlook",
+    "Microsoft Teams",
+    "OneDrive",
+    "SharePoint",
+    "Excel",
+    "Microsoft To Do",
+    "SharePoint Graph",
+    "OneNote",
+    "Dynamics 365",
+    "Microsoft Power BI",
+    "Microsoft PowerPoint",
+    "Microsoft Word",
+    "Microsoft Advertising",
+    "Microsoft Entra ID",
+    "Azure Monitor Activity Log",
+    "Microsoft Bookings",
+    "Microsoft 365"
+   ]
+  },
+  {
+   "id": "slack",
+   "label": null,
+   "toolkits": [
+    "Slack"
+   ]
+  },
+  {
+   "id": "notion",
+   "label": null,
+   "toolkits": [
+    "Notion"
+   ]
+  },
+  {
+   "id": "github",
+   "label": null,
+   "toolkits": [
+    "GitHub"
+   ]
+  },
+  {
+   "id": "hubspot",
+   "label": null,
+   "toolkits": [
+    "HubSpot"
+   ]
+  },
+  {
+   "id": "facebook",
+   "label": null,
+   "toolkits": [
+    "Facebook"
+   ]
+  },
+  {
+   "id": "linear",
+   "label": null,
+   "toolkits": [
+    "Linear"
+   ]
+  },
+  {
+   "id": "asana",
+   "label": null,
+   "toolkits": [
+    "Asana"
+   ]
+  },
+  {
+   "id": "atlassian",
+   "label": "Atlassian Developer Console app (3LO)",
+   "toolkits": [
+    "Confluence",
+    "Jira"
+   ]
+  },
+  {
+   "id": "supabase",
+   "label": null,
+   "toolkits": [
+    "Supabase"
+   ]
+  },
+  {
+   "id": "salesforce",
+   "label": null,
+   "toolkits": [
+    "Salesforce"
+   ]
+  },
+  {
+   "id": "airtable",
+   "label": null,
+   "toolkits": [
+    "Airtable"
+   ]
+  },
+  {
+   "id": "zoho",
+   "label": "Zoho API Console client",
+   "toolkits": [
+    "Zoho Mail",
+    "Zoho CRM",
+    "Zoho Books",
+    "Zoho Bigin",
+    "Zoho Desk",
+    "Zoho Inventory",
+    "Zoho Invoice"
+   ]
+  },
+  {
+   "id": "dropbox",
+   "label": null,
+   "toolkits": [
+    "Dropbox"
+   ]
+  },
+  {
+   "id": "telegram",
+   "label": null,
+   "toolkits": [
+    "Telegram"
+   ]
+  },
+  {
+   "id": "shopify",
+   "label": null,
+   "toolkits": [
+    "Shopify"
+   ]
+  },
+  {
+   "id": "zoom",
+   "label": null,
+   "toolkits": [
+    "Zoom"
+   ]
+  },
+  {
+   "id": "trello",
+   "label": null,
+   "toolkits": [
+    "Trello"
+   ]
+  },
+  {
+   "id": "stripe",
+   "label": null,
+   "toolkits": [
+    "Stripe"
+   ]
+  },
+  {
+   "id": "instantly",
+   "label": null,
+   "toolkits": [
+    "Instantly"
+   ]
+  },
+  {
+   "id": "pipedrive",
+   "label": null,
+   "toolkits": [
+    "Pipedrive"
+   ]
+  },
+  {
+   "id": "linkedin",
+   "label": null,
+   "toolkits": [
+    "LinkedIn"
+   ]
+  },
+  {
+   "id": "highlevel-location",
+   "label": null,
+   "toolkits": [
+    "HighLevel Location"
+   ]
+  },
+  {
+   "id": "calendly",
+   "label": null,
+   "toolkits": [
+    "Calendly"
+   ]
+  },
+  {
+   "id": "fathomai",
+   "label": null,
+   "toolkits": [
+    "Fathom"
+   ]
+  },
+  {
+   "id": "xero",
+   "label": null,
+   "toolkits": [
+    "Xero"
+   ]
+  },
+  {
+   "id": "zendesk",
+   "label": null,
+   "toolkits": [
+    "Zendesk"
+   ]
+  },
+  {
+   "id": "apollo",
+   "label": null,
+   "toolkits": [
+    "Apollo"
+   ]
+  },
+  {
+   "id": "posthog",
+   "label": null,
+   "toolkits": [
+    "PostHog"
+   ]
+  },
+  {
+   "id": "canva",
+   "label": null,
+   "toolkits": [
+    "Canva"
+   ]
+  },
+  {
+   "id": "twitter",
+   "label": null,
+   "toolkits": [
+    "X (Twitter)"
+   ]
+  },
+  {
+   "id": "gitlab",
+   "label": null,
+   "toolkits": [
+    "GitLab"
+   ]
+  },
+  {
+   "id": "rocketlane",
+   "label": null,
+   "toolkits": [
+    "Rocketlane"
+   ]
+  },
+  {
+   "id": "monday",
+   "label": null,
+   "toolkits": [
+    "Monday"
+   ]
+  },
+  {
+   "id": "gorgias",
+   "label": null,
+   "toolkits": [
+    "Gorgias"
+   ]
+  },
+  {
+   "id": "bitbucket",
+   "label": null,
+   "toolkits": [
+    "Bitbucket"
+   ]
+  },
+  {
+   "id": "ticktick",
+   "label": null,
+   "toolkits": [
+    "TickTick"
+   ]
+  },
+  {
+   "id": "gong",
+   "label": null,
+   "toolkits": [
+    "Gong"
+   ]
+  },
+  {
+   "id": "servicem8",
+   "label": null,
+   "toolkits": [
+    "ServiceM8"
+   ]
+  },
+  {
+   "id": "pagerduty",
+   "label": null,
+   "toolkits": [
+    "PagerDuty"
+   ]
+  },
+  {
+   "id": "daytona",
+   "label": null,
+   "toolkits": [
+    "Daytona"
+   ]
+  },
+  {
+   "id": "snowflake",
+   "label": null,
+   "toolkits": [
+    "Snowflake"
+   ]
+  },
+  {
+   "id": "docusign",
+   "label": null,
+   "toolkits": [
+    "DocuSign"
+   ]
+  },
+  {
+   "id": "workday",
+   "label": null,
+   "toolkits": [
+    "Workday"
+   ]
+  },
+  {
+   "id": "ramp",
+   "label": null,
+   "toolkits": [
+    "Ramp"
+   ]
+  },
+  {
+   "id": "plaid",
+   "label": null,
+   "toolkits": [
+    "Plaid"
+   ]
+  },
+  {
+   "id": "klaviyo",
+   "label": null,
+   "toolkits": [
+    "Klaviyo"
+   ]
+  }
+ ]
+}

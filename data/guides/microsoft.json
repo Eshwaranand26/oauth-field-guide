@@ -1,0 +1,1459 @@
+{
+  "slug": "microsoft",
+  "name": "Microsoft 365 (Outlook, Teams, OneDrive)",
+  "website": "https://www.microsoft.com/microsoft-365",
+  "category": "Productivity",
+  "status": "reviewed",
+  "checked": {
+    "date": "2026-12-29",
+    "by": "agent"
+  },
+  "summary": "Registering a Microsoft Entra app is self-serve: 1 to 3 hours to a working single-tenant connection, and Microsoft does not review the app itself. Consent decides the timeline: publisher verification needs a verified AI Cloud Partner Program account (documented at 3 to 5 business days), and since late 2025 Microsoft's default consent policy stops users from granting mail, calendar, chat and org-wide file scopes, so each customer tenant's admin often has to approve your app.",
+  "composio": {
+    "managedApp": "yes",
+    "advice": "Yes. Outlook, Microsoft Teams and OneDrive all have Composio-managed OAuth, so you can prototype and run pilots without an Entra app. The managed app does not get around Microsoft's consent rules: users in tenants on Microsoft's default policy still see \"Need admin approval\" for mail, calendar and chat scopes, and their admin then approves an app named Composio. Move to your own app before you onboard enterprise tenants whose IT will review the app, or when you need scopes outside Composio's set. Each tenant admin who approved Composio's app must approve yours again and every user reconnects, so the switch costs more with every tenant you add.",
+    "callback": {
+      "url": "https://backend.composio.dev/api/v3/toolkits/auth/callback",
+      "legacy": "https://backend.composio.dev/api/v1/auth-apps/add",
+      "instruction": "In Composio open Auth Configs → Create → Outlook (or Microsoft Teams, OneDrive, Microsoft 365) → Your Own Credentials and copy the Redirect URI the form shows. Composio's Microsoft pages currently print the v1 URL as the default; the white-labeling guide says to register the v3 URL and set it explicitly as oauth_redirect_uri. Whichever value your auth config uses, add exactly that string in Entra under Authentication → Web. Entra accepts up to 256 redirect URIs per app (100 if it also signs in personal Microsoft accounts), so registering both Composio URLs is a safe fallback."
+    },
+    "notes": [
+      "Toolkit pages list Composio-managed OAuth as available for OUTLOOK, MICROSOFT_TEAMS, ONE_DRIVE and MICROSOFT_365.",
+      "Default scopes are broad: Teams requests Directory.ReadWrite.All and Group.ReadWrite.All, OneDrive requests Files.ReadWrite.All and Sites.ReadWrite.All. Trim them in both Entra and Composio.",
+      "The connection's tenant field (issuer) defaults to common. Set it to your tenant ID for a single-tenant app.",
+      "Composio publishes a Microsoft admin-approval runbook at https://composio.dev/auth/microsoft-admin-approval for tenants where the app is missing from Enterprise apps."
+    ],
+    "evidence": {
+      "level": "vendor",
+      "sourceIds": [
+        "s26",
+        "s27",
+        "s28",
+        "s30",
+        "s31",
+        "s29",
+        "s9"
+      ],
+      "quote": "Use your own Microsoft Entra ID app registration when you want the Microsoft consent screen to show your app's name",
+      "note": "Each Microsoft toolkit page header reads 'Composio-managed OAuth available? Yes'. Re-consent after switching is inferred from per-app service principals."
+    }
+  },
+  "paths": [
+    {
+      "id": "single",
+      "label": "Single tenant: your own organization",
+      "whenToPick": "The agent only connects accounts in the Entra tenant where you register the app, such as an internal assistant for your own company.",
+      "tier": "self-serve",
+      "verdict": "Register a single-tenant Web app, set the Composio connection's tenant to your tenant ID, and have one of your admins click Grant admin consent; you can be connected the same day.",
+      "effort": {
+        "range": {
+          "min": 1,
+          "max": 3,
+          "unit": "hours"
+        },
+        "basis": "judgment",
+        "note": "Sum of this path's step times, about 70 to 165 minutes, rounded out to whole hours: choose the tenant, copy the Composio redirect URI, register the app, create a secret, add permissions, create the Composio auth config, grant admin consent in your tenant and connect a test account. Leaves out the agent's tenant-pin step and later secret rotation."
+      },
+      "wait": {
+        "range": {
+          "min": 0,
+          "max": 3,
+          "unit": "days"
+        },
+        "basis": "judgment",
+        "note": "Zero if you hold Cloud Application Administrator or Application Administrator. Otherwise it is your own IT queue. Microsoft adds only minutes of propagation."
+      },
+      "longPole": "Admin consent in your own tenant for mail, calendar, chat or org-wide file scopes, if you are not an admin yourself.",
+      "gateIds": [
+        "own-admin-consent"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s1",
+          "s6"
+        ],
+        "quote": "For single-tenant apps for use only by users (or guests) in your tenant."
+      }
+    },
+    {
+      "id": "multi-user",
+      "label": "Multi-tenant, user-consentable permissions",
+      "whenToPick": "Users from other companies (and optionally personal Outlook.com accounts) connect, and every scope you request is one a normal user may grant under Microsoft's default policy, such as User.Read, offline_access, Mail.Send, Files.Read, Files.ReadWrite or Contacts.Read.",
+      "tier": "light-review",
+      "verdict": "Start AI Cloud Partner Program enrollment today and publisher-verify the app as soon as it clears, because step-up consent blocks most external users from unverified apps; any scope that reads mail, calendars or chats moves you to the admin-consent path.",
+      "effort": {
+        "range": {
+          "min": 3.5,
+          "max": 9,
+          "unit": "hours"
+        },
+        "basis": "judgment",
+        "note": "Sum of this path's step times, about 210 to 520 minutes (3.5 to 8.7 hours): choose the tenant, Partner Center enrollment, a second test tenant, copy the Composio redirect URI, register the app, create a secret, add permissions, verify the publisher domain, mark the app publisher verified, create the Composio auth config, and test in your own and a second tenant. Leaves out later secret rotation."
+      },
+      "wait": {
+        "range": {
+          "min": 3,
+          "max": 5,
+          "unit": "days"
+        },
+        "basis": "sourced",
+        "note": "Business days, Microsoft's stated typical time for Partner Center verification. Publisher verification itself then takes minutes. A community report describes an enrollment stuck for about four weeks."
+      },
+      "longPole": "Partner Center business verification for the AI Cloud Partner Program; publisher verification cannot start until it completes.",
+      "gateIds": [
+        "cpp-verification",
+        "publisher-verification"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s5",
+          "s2",
+          "s16"
+        ],
+        "quote": "This is also the default for a new tenant. The setting's rules are currently: End users can consent for any user consentable delegated permissions EXCEPT:"
+      }
+    },
+    {
+      "id": "multi-admin",
+      "label": "Multi-tenant, permissions that need admin consent",
+      "whenToPick": "The agent reads mail, calendars, Teams chats or channel messages, or org-wide files and sites for users in other companies, or uses application (app-only) permissions. Most email and calendar agents land here.",
+      "tier": "light-review",
+      "verdict": "Do everything in the user-consent path, then ship an admin-consent link and a one-page permission brief for customer IT, because every customer tenant on Microsoft's default policy must approve your app before its users can connect.",
+      "effort": {
+        "range": {
+          "min": 4,
+          "max": 12,
+          "unit": "hours"
+        },
+        "basis": "judgment",
+        "note": "Adds an admin-consent onboarding flow, handling of admin_consent responses, and an IT-facing permission document on top of the user-consent path."
+      },
+      "wait": {
+        "range": null,
+        "basis": "unknown",
+        "note": "Microsoft's part matches the user-consent path (3 to 5 business days for Partner Center). Each customer tenant's approval depends on its IT team and can take a day, weeks, or never happen. No source measures it."
+      },
+      "longPole": "Admin approval in each customer tenant; open the conversation with their IT when the deal starts, not at first login.",
+      "gateIds": [
+        "cpp-verification",
+        "publisher-verification",
+        "customer-admin-consent"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s12",
+          "s5",
+          "s6"
+        ],
+        "quote": "App-only permissions always require a tenant administrator’s consent."
+      }
+    }
+  ],
+  "defaultPathId": "multi-admin",
+  "gates": [
+    {
+      "id": "own-admin-consent",
+      "kind": "admin-consent",
+      "name": "Admin consent in your own tenant",
+      "trigger": "You request a permission marked Admin consent required, a permission on Microsoft's default-policy exclusion list (Mail.Read, Calendars.*, Chat.Read, Chat.ReadWrite, Files.Read.All, Sites.Read.All and others), or your tenant disables user consent.",
+      "requires": [
+        "A user with Cloud Application Administrator or Application Administrator (delegated Graph permissions) or Privileged Role Administrator (Graph application permissions)",
+        "All permissions added to the app registration before consent is granted"
+      ],
+      "wait": {
+        "range": {
+          "min": 0,
+          "max": 3,
+          "unit": "days"
+        },
+        "basis": "judgment",
+        "note": "Depends only on your own IT team."
+      },
+      "cost": "None",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s6"
+        ],
+        "quote": "Cloud Application Administrator, AI Administrator, or Application Administrator, for granting consent for apps requesting any permission for any API, except Microsoft Graph app roles (application permissions)."
+      }
+    },
+    {
+      "id": "cpp-verification",
+      "kind": "partner-program",
+      "name": "Microsoft AI Cloud Partner Program account with completed verification",
+      "trigger": "Required before publisher verification, which external users need before they can consent to a multitenant app.",
+      "requires": [
+        "Partner Center enrollment started by a Global Admin, using a work account in the Entra tenant that holds the app",
+        "An employee business email for email verification",
+        "A government-issued ID for identity verification",
+        "Domain registration documents for employment verification",
+        "Formation or registration documents for business verification",
+        "The partner global account (PGA) Partner One ID, not a partner location ID"
+      ],
+      "wait": {
+        "range": {
+          "min": 3,
+          "max": 5,
+          "unit": "days"
+        },
+        "basis": "sourced",
+        "note": "Business days per Microsoft, in most cases. Some checks take longer if they need more review or information, and Verification Summary may show an ETA per check. Answer requests for more information quickly to avoid delays."
+      },
+      "cost": "Free",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s23",
+          "s2"
+        ],
+        "quote": "In most cases, the process takes three to five business days to complete."
+      }
+    },
+    {
+      "id": "publisher-verification",
+      "kind": "verification",
+      "name": "Publisher verification (blue verified badge)",
+      "trigger": "A multitenant app registered after November 8, 2020 that asks users in other tenants for more than sign-in and basic profile. Without it, risk-based step-up consent (on by default) turns user consent into an admin request.",
+      "requires": [
+        "A verified AI Cloud Partner Program partner global account associated with the app's tenant",
+        "A publisher domain that is not *.onmicrosoft.com and matches the Partner Center email domain or a DNS-verified tenant domain",
+        "An app registered with a work or school account",
+        "A user who is Application Administrator or Cloud Application Administrator in Entra and CPP Partner Admin or Account Admin in Partner Center, signed in with MFA"
+      ],
+      "wait": {
+        "range": {
+          "min": 1,
+          "max": 60,
+          "unit": "minutes"
+        },
+        "basis": "judgment",
+        "note": "Microsoft says verification takes minutes once prerequisites are met; the badge can take longer to replicate."
+      },
+      "cost": "Free",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s2",
+          "s3",
+          "s16"
+        ],
+        "quote": "Developers who have already met these requirements can be verified in minutes."
+      }
+    },
+    {
+      "id": "customer-admin-consent",
+      "kind": "admin-consent",
+      "name": "Admin consent in each customer tenant",
+      "trigger": "Any requested permission needs admin consent in that tenant: Admin consent required is Yes, application permissions, the Microsoft-managed default policy's exclusion list, user consent disabled, user assignment required, or a risky-app step-up.",
+      "requires": [
+        "A customer admin with Cloud Application Administrator or Application Administrator (delegated) or Privileged Role Administrator (Graph application permissions)",
+        "An admin consent URL or a connection link the admin can open",
+        "Every permission listed in the app registration, because portal and URL consent do not cover dynamically requested scopes"
+      ],
+      "wait": {
+        "range": null,
+        "basis": "unknown",
+        "note": "Set by each customer's IT. Admin consent workflow requests expire after a period the tenant configures and must then be resubmitted."
+      },
+      "cost": "None from Microsoft",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s6",
+          "s7",
+          "s5"
+        ],
+        "quote": "When you grant tenant-wide admin consent to an application, you give the application access to the permissions requested on behalf of the whole organization."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "st1",
+      "phase": "prepare",
+      "title": "Choose the home tenant and supported account types",
+      "detail": "Register the app in the Entra tenant you will associate with your Partner Center account, because a registration cannot be moved between tenants later. Supported account types: Single tenant only for path 1; Multiple Entra ID tenants (Accounts in any organizational directory) for paths 2 and 3; Any Entra ID Tenant + Personal Microsoft accounts if Outlook.com or Hotmail users must connect. Teams always needs work or school accounts.",
+      "owner": "you",
+      "humanPart": "Decide which tenant owns the app and confirm you have at least the Application Developer role there.",
+      "time": {
+        "min": 5,
+        "max": 15,
+        "unit": "minutes"
+      },
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s1",
+          "s27"
+        ],
+        "quote": "Once created, you can't move the application object between different tenants."
+      }
+    },
+    {
+      "id": "st2",
+      "phase": "prepare",
+      "title": "Start AI Cloud Partner Program enrollment in Partner Center",
+      "detail": "Enroll in the Microsoft AI Cloud Partner Program with a work account from the app's tenant. In Partner Center go to Account settings → Legal info → Verification Summary and complete email, identity, employment (domain registration documents) and business verification. Record the partner global account (PGA) Partner One ID. Enrolling from a different tenant forces a tenant association later, which is a common failure.",
+      "owner": "you",
+      "humanPart": "Legal entity details, a government ID, business documents and replies from the primary contact can only come from you.",
+      "time": {
+        "min": 1,
+        "max": 3,
+        "unit": "hours"
+      },
+      "link": "https://partner.microsoft.com/dashboard",
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s23",
+          "s41"
+        ],
+        "quote": "Global Admins can start enrollment."
+      }
+    },
+    {
+      "id": "st3",
+      "phase": "prepare",
+      "title": "Get a second tenant for cross-tenant testing",
+      "detail": "You need a separate Entra tenant with an Exchange Online mailbox to see what customers see. Eligible developers get a free Microsoft 365 E5 developer sandbox; setup now asks for a billing account for verification and the sandbox renews every 60 days based on development activity. Otherwise use a Microsoft 365 trial or business plan.",
+      "owner": "you",
+      "humanPart": "Signing up for a tenant and providing billing verification are account actions only you can take.",
+      "time": {
+        "min": 30,
+        "max": 60,
+        "unit": "minutes"
+      },
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s24"
+        ],
+        "quote": "Developer sandboxes remain free for eligible developers."
+      }
+    },
+    {
+      "id": "st4",
+      "phase": "create",
+      "title": "Copy the redirect URI from a new Composio auth config",
+      "detail": "Composio dashboard → Auth Configs → Create → Outlook (or Microsoft Teams, OneDrive, Microsoft 365) → Next → OAuth 2.0 → Your Own Credentials. Copy the Redirect URI exactly and keep the tab open. Composio's Microsoft pages show https://backend.composio.dev/api/v1/auth-apps/add; the white-labeling guide recommends https://backend.composio.dev/api/v3/toolkits/auth/callback set explicitly as oauth_redirect_uri.",
+      "owner": "you",
+      "humanPart": "The dashboard needs your Composio login.",
+      "time": {
+        "min": 5,
+        "max": 10,
+        "unit": "minutes"
+      },
+      "link": "https://dashboard.composio.dev",
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s33",
+          "s29"
+        ],
+        "quote": "Use the exact URL from your own form when registering the app."
+      }
+    },
+    {
+      "id": "st5",
+      "phase": "create",
+      "title": "Register the app in Microsoft Entra",
+      "detail": "Microsoft Entra admin center → Entra ID → App registrations → New registration. Name: the product name users should see on the consent prompt. Supported account types: per step 1. Redirect URI: platform Web (not Single-page application), paste the Composio URI. Select Register, then copy the Application (client) ID and Directory (tenant) ID from Overview. Redirect URIs must use https, are case-sensitive and must match exactly; wildcards are not allowed for apps that also accept personal accounts.",
+      "owner": "both",
+      "agentPart": "With the Azure CLI signed in, an agent can create the registration (az ad app create with --sign-in-audience and --web-redirect-uris) and read back the IDs.",
+      "humanPart": "Sign in to the right tenant; some tenants block app registration for non-admins.",
+      "time": {
+        "min": 10,
+        "max": 20,
+        "unit": "minutes"
+      },
+      "link": "https://entra.microsoft.com",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s1",
+          "s9",
+          "s33"
+        ],
+        "quote": "Browse to Entra ID > App registrations and select New registration"
+      }
+    },
+    {
+      "id": "st6",
+      "phase": "configure",
+      "title": "Create a client secret and record its expiry",
+      "detail": "Certificates & secrets → Client secrets → New client secret. Pick an expiry; the maximum is 24 months and Microsoft recommends under 12. Copy the Value (not the Secret ID) at once, because the portal never shows it again. Put the expiry date in a calendar and in monitoring.",
+      "owner": "both",
+      "agentPart": "Store the value in your secret manager and add an expiry alert; az ad app credential reset can create a secret from the CLI.",
+      "humanPart": "Copy the value from the portal if you created the secret there.",
+      "time": {
+        "min": 5,
+        "max": 10,
+        "unit": "minutes"
+      },
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s11"
+        ],
+        "quote": "Client secret lifetime is limited to two years (24 months) or less. You can't specify a custom lifetime longer than 24 months."
+      }
+    },
+    {
+      "id": "st7",
+      "phase": "configure",
+      "title": "Add only the delegated Graph permissions your tools call",
+      "detail": "API permissions → Add a permission → Microsoft Graph → Delegated permissions. Add the exact set your agent's tools use and read the Admin consent required column. Then check the list against Microsoft's default-policy exclusions. Microsoft Graph: Files.Read.All, Files.ReadWrite.All, Sites.Read.All, Sites.ReadWrite.All, Mail.Read, Mail.ReadWrite, Mail.ReadBasic, Mail.Read.Shared, Mail.ReadBasic.Shared, Mail.ReadWrite.Shared, MailboxItem.Read, Calendars.Read, Calendars.ReadBasic, Calendars.ReadWrite, Calendars.Read.Shared, Calendars.ReadWrite.Shared, Chat.Read, Chat.ReadWrite, OnlineMeetings.Read, OnlineMeetings.ReadWrite, MailBoxFolder.Read, MailBoxFolder.ReadWrite, MailBoxSettings.Read, MailBoxSettings.ReadWrite, Contacts.ReadWrite, Contacts.Read.Shared, Contacts.ReadWrite.Shared, Tasks.Read, Tasks.Read.Shared, Tasks.ReadWrite, Tasks.ReadWrite.Shared, People.Read. Office 365 Exchange Online: EAS.AccessAsUser.All, EWS.AccessAsUser.All, IMAP.AccessAsUser.All, POP.AccessAsUser.All. If any appear, plan for path 3. User.Read, Mail.Send, Files.Read, Files.ReadWrite and Contacts.Read stay user-consentable under that policy. Add application permissions only if you need app-only (S2S_OAUTH2) access.",
+      "owner": "both",
+      "agentPart": "Map each Composio tool the agent uses to its least-privileged Graph permission and produce one list for Entra and Composio.",
+      "humanPart": "Click Add permissions in the portal, or approve the agent's change if it edits the app through Graph.",
+      "time": {
+        "min": 20,
+        "max": 60,
+        "unit": "minutes"
+      },
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s5",
+          "s33",
+          "s18"
+        ],
+        "quote": "End users can consent for any user consentable delegated permissions EXCEPT:"
+      }
+    },
+    {
+      "id": "st8",
+      "phase": "configure",
+      "title": "Set and verify the publisher domain",
+      "detail": "Branding & properties → Publisher domain → Select a verified domain, or Verify a new domain by hosting microsoft-identity-association.json (listing your application ID) at https://<your-domain>/.well-known/microsoft-identity-association.json, then Verify and save domain. The domain cannot be *.onmicrosoft.com and must match the email domain used in Partner Center verification or a DNS-verified domain in the tenant.",
+      "owner": "both",
+      "agentPart": "Generate the JSON file and deploy it to your site's .well-known path.",
+      "humanPart": "Click Verify and save domain, and add the domain to the tenant in DNS if it is not there yet.",
+      "time": {
+        "min": 15,
+        "max": 45,
+        "unit": "minutes"
+      },
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s22",
+          "s2"
+        ],
+        "quote": "Host the file at https://<your-domain>.com/.well-known/microsoft-identity-association.json"
+      }
+    },
+    {
+      "id": "st9",
+      "phase": "submit",
+      "title": "Mark the app as publisher verified",
+      "detail": "After Partner Center shows Authorized, sign in with MFA as a user who is Application Administrator or Cloud Application Administrator in Entra and CPP Partner Admin or Account Admin in Partner Center. App registrations → your app → Branding & properties → Add Partner ID to verify publisher → enter the PGA Partner One ID → Verify and save. Confirm the blue badge on the consent prompt using prompt=consent in a test request only.",
+      "owner": "you",
+      "humanPart": "Needs your MFA sign-in and Partner Center role, and Microsoft runs a risk check on the signed-in user.",
+      "time": {
+        "min": 10,
+        "max": 20,
+        "unit": "minutes"
+      },
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s3",
+          "s2"
+        ],
+        "quote": "Select Add Partner ID to verify publisher and review the listed requirements."
+      }
+    },
+    {
+      "id": "st10",
+      "phase": "configure",
+      "title": "Create the Composio auth config with your credentials",
+      "detail": "In the open form paste the Application (client) ID into Client id and the secret Value into Client secret. Leave Redirect URI matching what you registered. Keep Microsoft cloud environment (microsoft_cloud) as global for commercial Microsoft 365. Under Scopes select the same permissions as Entra plus offline_access, delete the prefilled extras, and select Create Auth Config.",
+      "owner": "both",
+      "agentPart": "Create it with the SDK instead: composio.authConfigs.create('outlook', { type: 'use_custom_auth', authScheme: 'OAUTH2', credentials: { client_id, client_secret, oauth_redirect_uri, scopes } }).",
+      "humanPart": "Paste the secret yourself if you use the dashboard.",
+      "time": {
+        "min": 10,
+        "max": 20,
+        "unit": "minutes"
+      },
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s26",
+          "s33"
+        ],
+        "quote": "The redirect URI you register must exactly match the `oauth_redirect_uri` field in your Composio auth config"
+      }
+    },
+    {
+      "id": "st11",
+      "phase": "configure",
+      "title": "Pin the Composio connection to your tenant",
+      "detail": "The Outlook, Teams and OneDrive connections default the tenant (issuer) field to common, and a single-tenant app rejects /common with AADSTS50194. Set issuer to your Directory (tenant) ID or a verified tenant domain.",
+      "owner": "agent",
+      "agentPart": "Set the issuer field in the auth config or when initiating each connection.",
+      "time": {
+        "min": 5,
+        "max": 10,
+        "unit": "minutes"
+      },
+      "pathIds": [
+        "single"
+      ],
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s27",
+          "s10"
+        ],
+        "quote": "The connection's tenant field (`issuer`) defaults to `common`."
+      }
+    },
+    {
+      "id": "st12",
+      "phase": "configure",
+      "title": "Grant admin consent in your own tenant",
+      "detail": "App registrations → your app → API permissions → Grant admin consent for <tenant> → Yes, then Refresh and confirm Granted. Delegated Graph permissions need Cloud Application Administrator or Application Administrator; application permissions need Privileged Role Administrator. Skip only if every scope is user-consentable and your tenant allows user consent.",
+      "owner": "you",
+      "humanPart": "Requires an admin role in your tenant.",
+      "time": {
+        "min": 5,
+        "max": 10,
+        "unit": "minutes"
+      },
+      "pathIds": [
+        "single"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s6"
+        ],
+        "quote": "You can grant tenant-wide admin consent from App registrations in the Microsoft Entra admin center"
+      }
+    },
+    {
+      "id": "st13",
+      "phase": "test",
+      "title": "Connect a test account through Composio",
+      "detail": "Auth config → Connect Account → sign in. Check that the prompt shows your app name and your publisher or Unverified. Leave Consent on behalf of your organization unchecked unless you mean to grant tenant-wide consent. Confirm the connected account shows Active, then run one read-only tool per service.",
+      "owner": "you",
+      "humanPart": "Signing in to a Microsoft account and accepting the consent prompt is a human action.",
+      "time": {
+        "min": 10,
+        "max": 20,
+        "unit": "minutes"
+      },
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s33",
+          "s26"
+        ],
+        "quote": "Sign in with the intended Microsoft account, review the app name and requested permissions, and accept the access you want to grant."
+      }
+    },
+    {
+      "id": "st14",
+      "phase": "test",
+      "title": "Test as a non-admin in a second tenant",
+      "detail": "In the test tenant keep user consent on Let Microsoft manage your consent settings, or set Do not allow user consent under Enterprise apps → Consent and permissions → User consent settings, and connect as a regular user. You will see the normal prompt, Need admin approval, or Approval required with a Request approval button. Record which scopes trigger the admin screen.",
+      "owner": "you",
+      "humanPart": "Requires sign-ins with test users and admin access to the test tenant.",
+      "time": {
+        "min": 30,
+        "max": 60,
+        "unit": "minutes"
+      },
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s12",
+          "s4"
+        ],
+        "quote": "You can test your application with end-user consent disabled, in the Microsoft Entra admin center."
+      }
+    },
+    {
+      "id": "st15",
+      "phase": "launch",
+      "title": "Build the admin-consent onboarding link",
+      "detail": "Send each customer admin to https://login.microsoftonline.com/{tenant}/v2.0/adminconsent?client_id={id}&scope=https://graph.microsoft.com/.default&redirect_uri={your page}&state={nonce}, or the simpler https://login.microsoftonline.com/{tenant}/adminconsent?client_id={id}. Use the customer's tenant ID or verified domain (or organizations), never common. Register your landing page as an extra Web redirect URI. Handle admin_consent=True and error responses, and never use the returned tenant value to authorize anything. An admin can also open a Composio connection link and tick Consent on behalf of your organization, which also connects the admin's own account.",
+      "owner": "agent",
+      "agentPart": "Write the link builder, the callback handler and an onboarding page.",
+      "humanPart": "Add the landing page URL to the app's redirect URIs in Entra.",
+      "time": {
+        "min": 2,
+        "max": 4,
+        "unit": "hours"
+      },
+      "pathIds": [
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s8",
+          "s6",
+          "s33"
+        ],
+        "quote": "Do not use 'common', as personal accounts cannot provide admin consent except in the context of a tenant."
+      }
+    },
+    {
+      "id": "st16",
+      "phase": "launch",
+      "title": "Prepare an IT approval packet",
+      "detail": "One page: publisher name and verified status, Application (client) ID, each delegated permission with the feature that needs it, data retention, and a contact. Tell IT how to approve: Enterprise apps → All applications → your app → Security → Permissions → Grant admin consent, or Admin consent requests → My Pending if they use the request workflow. A Global Administrator enables that workflow under Consent and permissions → Admin consent settings, and it can take up to an hour to switch on.",
+      "owner": "both",
+      "agentPart": "Draft the packet from the permission list using the template below.",
+      "humanPart": "Add legal and security answers and send it to the customer's IT contact.",
+      "time": {
+        "min": 1,
+        "max": 2,
+        "unit": "hours"
+      },
+      "pathIds": [
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s7",
+          "s32"
+        ],
+        "quote": "It can take up to an hour for the workflow to become enabled."
+      }
+    },
+    {
+      "id": "st17",
+      "phase": "launch",
+      "title": "Rotate the client secret before it expires",
+      "detail": "Add a new client secret in Entra, update the Composio auth config, confirm connections refresh, then delete the old secret. An expired secret fails every token refresh with AADSTS7000222.",
+      "owner": "both",
+      "agentPart": "Schedule an alert 30 days before expiry and script the Composio update.",
+      "humanPart": "Create the new secret if the agent has no rights on the app registration.",
+      "time": {
+        "min": 15,
+        "max": 30,
+        "unit": "minutes"
+      },
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s33",
+          "s11"
+        ],
+        "quote": "Record the expiry and rotate the secret in Entra and Composio before it expires."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Entra tenant and a work account that can register apps",
+      "detail": "Microsoft documents at least the Application Developer role. Tenant admins can stop non-admins from registering apps.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s1"
+        ],
+        "quote": "The Azure account must be at least an Application Developer"
+      }
+    },
+    {
+      "item": "Redirect URI that meets Entra's rules",
+      "detail": "Platform Web, https scheme, exact case-sensitive match, at most 256 characters, no wildcards for apps that accept personal accounts, no query parameters for apps that accept personal accounts.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s9"
+        ],
+        "quote": "Redirect URIs are case-sensitive and must match the case of the URL path of your running application."
+      }
+    },
+    {
+      "item": "Client secret with an expiry of 24 months or less",
+      "detail": "Microsoft recommends under 12 months. Its credentials page also says client secrets should not be used in production and calls for certificates or federated credentials there. Composio's Microsoft forms take a client secret value, so keep the lifetime short and rotate on a schedule.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s11"
+        ],
+        "quote": "Microsoft recommends that you set an expiration value of less than 12 months."
+      }
+    },
+    {
+      "item": "Verified AI Cloud Partner Program partner global account",
+      "detail": "Needed for publisher verification. Location Partner One IDs are rejected.",
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s2"
+        ],
+        "quote": "The developer must have a Partner One ID for a valid Microsoft AI Cloud Partner Program account that has completed the verification process."
+      }
+    },
+    {
+      "item": "A publisher domain you own",
+      "detail": "Must match the Partner Center verification email domain or a DNS-verified custom domain on the tenant.",
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s2"
+        ],
+        "quote": "the app's publisher domain can't be *.onmicrosoft.com to be publisher verified"
+      }
+    },
+    {
+      "item": "One user with roles in both Entra and Partner Center, using MFA",
+      "detail": "Application Administrator or Cloud Application Administrator in Entra, and CPP Partner Admin or Account Admin in Partner Center.",
+      "pathIds": [
+        "multi-user",
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s2"
+        ],
+        "quote": "In Microsoft Entra ID, this user must be a member of one of the following roles : Application Administrator or Cloud Application Administrator."
+      }
+    },
+    {
+      "item": "Work or school accounts for Teams",
+      "detail": "Personal Microsoft accounts can connect Outlook and OneDrive only if you chose the account type that includes them.",
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s33",
+          "s27"
+        ],
+        "quote": "Teams, SharePoint, and Bookings APIs require a work or school account; personal Microsoft accounts are not supported for these services."
+      }
+    },
+    {
+      "item": "A customer admin with consent rights",
+      "detail": "Cloud Application Administrator or Application Administrator can approve delegated Graph permissions; Graph application permissions need Privileged Role Administrator (or Global Administrator).",
+      "pathIds": [
+        "multi-admin"
+      ],
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s6"
+        ],
+        "quote": "Privileged Role Administrator, for granting consent for apps requesting any permission, for any API."
+      }
+    }
+  ],
+  "gotchas": [
+    {
+      "title": "Microsoft's default consent policy blocks user consent to mail, calendar and chat scopes",
+      "detail": "Tenants on Let Microsoft manage your consent settings (the default for new tenants) let users consent to user-consentable delegated permissions except these. Microsoft Graph: Files.Read.All, Files.ReadWrite.All, Sites.Read.All, Sites.ReadWrite.All, Mail.Read, Mail.ReadWrite, Mail.ReadBasic, Mail.Read.Shared, Mail.ReadBasic.Shared, Mail.ReadWrite.Shared, MailboxItem.Read, Calendars.Read, Calendars.ReadBasic, Calendars.ReadWrite, Calendars.Read.Shared, Calendars.ReadWrite.Shared, Chat.Read, Chat.ReadWrite, OnlineMeetings.Read, OnlineMeetings.ReadWrite, MailBoxFolder.Read, MailBoxFolder.ReadWrite, MailBoxSettings.Read, MailBoxSettings.ReadWrite, Contacts.ReadWrite, Contacts.Read.Shared, Contacts.ReadWrite.Shared, Tasks.Read, Tasks.Read.Shared, Tasks.ReadWrite, Tasks.ReadWrite.Shared and People.Read. Office 365 Exchange Online: EAS.AccessAsUser.All, EWS.AccessAsUser.All, IMAP.AccessAsUser.All and POP.AccessAsUser.All. The Graph permissions reference still shows most of these as Admin consent required: No. Users see Need admin approval even for a verified app, and the same applies to Composio's managed app.",
+      "severity": "blocker",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s5",
+          "s36",
+          "s38"
+        ],
+        "quote": "This is also the default for a new tenant. The setting's rules are currently: End users can consent for any user consentable delegated permissions EXCEPT:"
+      }
+    },
+    {
+      "title": "Composio's default Microsoft scopes include admin-only permissions",
+      "detail": "The Teams default config requests Directory.ReadWrite.All, Group.ReadWrite.All and ChannelMessage.Read.All, which always need admin consent. The Outlook default includes Mail.ReadWrite, Calendars.ReadWrite and Chat.ReadWrite, and OneDrive defaults to Files.ReadWrite.All and Sites.ReadWrite.All. Keeping the defaults forces admin consent in every tenant. Basic OneDrive reads need only Files.Read.",
+      "severity": "warning",
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s27",
+          "s26",
+          "s28"
+        ],
+        "quote": "Several of these, including `Directory.ReadWrite.All`, `Group.ReadWrite.All`, and `ChannelMessage.Read.All`, need admin consent."
+      }
+    },
+    {
+      "title": "Admin consent covers only the permissions registered in Entra",
+      "detail": "Portal consent and the /adminconsent URL grant the static permission list. A scope added only in Composio, or requested dynamically, is not covered. Register it in Entra, get admin consent again, and have users reconnect.",
+      "severity": "warning",
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s33",
+          "s19"
+        ],
+        "quote": "Adding a scope only in Composio does not extend that approval."
+      }
+    },
+    {
+      "title": "Client secrets expire after 24 months at most",
+      "detail": "When the secret lapses, every token refresh fails until you add a new secret in Entra and paste it into the Composio auth config. Track the date from day one.",
+      "severity": "warning",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s11",
+          "s10"
+        ],
+        "quote": "Client secret lifetime is limited to two years (24 months) or less."
+      }
+    },
+    {
+      "title": "Customer Conditional Access can break working connections",
+      "detail": "Customers can add or change Conditional Access policies (MFA, compliant device, location) at any time. Token refreshes then fail with interaction_required (for example AADSTS50076) or AADSTS53003, and the user must reconnect interactively or satisfy the policy. The customer's admin finds the policy in Entra sign-in logs on the Conditional Access tab.",
+      "severity": "warning",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s14",
+          "s25"
+        ],
+        "quote": "Depending on the scenario, an enterprise customer can apply and remove Conditional Access policies at any time."
+      }
+    },
+    {
+      "title": "Refresh tokens last 90 days and can be revoked early",
+      "detail": "For a confidential client such as Composio's backend, refresh tokens last 90 days (24 hours for email one-time passcode users) and replace themselves on use. A user's own password change or SSPR does not revoke them, and neither does an admin password reset in the Azure portal or Microsoft Entra admin center. Expiry after 90 days unused (AADSTS700082), the user or an admin revoking the user's refresh tokens, or an admin password reset in the Microsoft 365 admin center forces a reconnect.",
+      "severity": "info",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s13"
+        ],
+        "quote": "Additionally, they can be revoked by the sign-in service at any time before their expiration."
+      }
+    },
+    {
+      "title": "Switching from Composio's managed app restarts consent in every tenant",
+      "detail": "Tokens are bound to the client ID, so users reconnect and triggers are recreated. Each customer tenant also gets a new service principal for your app, which its admin must approve again if your scopes need admin consent.",
+      "severity": "warning",
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s31",
+          "s12"
+        ],
+        "quote": "Existing users must reconnect. A provider issues OAuth tokens to a specific client ID, so tokens granted to Composio's app only work with Composio's app."
+      }
+    },
+    {
+      "title": "The registration is stuck in the tenant where you create it",
+      "detail": "Publisher verification needs the app's tenant to be associated with your Partner Center account. Registering in a throwaway or developer tenant means re-registering later, which changes the client ID and forces reconnects.",
+      "severity": "warning",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s1",
+          "s41"
+        ],
+        "quote": "Once created, you can't move the application object between different tenants."
+      }
+    },
+    {
+      "title": "User assignment required forces admin consent",
+      "detail": "If a customer sets Assignment required on your enterprise app, users can't self-consent even for user-consentable scopes, and unassigned users are blocked after consent.",
+      "severity": "info",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s4"
+        ],
+        "quote": "Applications that require users to be assigned to the application must have their permissions consented by an administrator"
+      }
+    },
+    {
+      "title": "Graph throttles with 429",
+      "detail": "Graph returns 429 Too Many Requests with a Retry-After header when limits are exceeded. Outlook limits apply per app ID and mailbox pair, so one busy mailbox does not throttle the others.",
+      "severity": "info",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s15"
+        ],
+        "quote": "If any of the limits are exceeded, the response is 429 Too Many Requests"
+      }
+    },
+    {
+      "title": "Microsoft does not review the app itself",
+      "detail": "Beyond publisher verification there is no submission. The Entra app gallery, AppSource and Teams Store listings, Publisher Attestation and Microsoft 365 Certification are separate, optional programs; the Teams Store matters only if you ship a Teams app package.",
+      "severity": "info",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s12",
+          "s2"
+        ],
+        "quote": "Users in any Microsoft Entra tenant will be able to sign in to your application after consenting to use their account with your application."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "AADSTS50011: The redirect URI <Redirect URI> specified in the request does not match the redirect URIs configured for the application <AppGUID>.",
+      "cause": "The callback Composio sends (v1 or v3) is not registered on the app, differs by case, trailing slash or scheme, or was added under Single-page application or Mobile and desktop instead of Web.",
+      "fix": "Copy the Redirect URI from the Composio auth config, add it under Authentication → Web in Entra exactly, save, wait three to five minutes and retry. Registering both Composio callbacks is allowed.",
+      "escalation": "Read oauth_redirect_uri on the auth config through the Composio API; contact Composio support if the authorize URL sends a different value than the dashboard shows.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s21",
+          "s9",
+          "s33"
+        ],
+        "quote": "The redirect URI <Redirect URI> specified in the request does not match the redirect URIs configured for the application <AppGUID>."
+      }
+    },
+    {
+      "symptom": "\"Need admin approval\" screen during connect, or AADSTS65001: The user or administrator has not consented to use the application with ID '<App-ID>'. Often no callback reaches Composio at all.",
+      "cause": "The tenant's consent policy does not let this user grant one or more requested permissions: an admin-only scope, a scope on the Microsoft-managed exclusion list, user consent disabled, or assignment required.",
+      "fix": "A customer admin grants tenant-wide consent (Enterprise apps → your app → Security → Permissions → Grant admin consent, the /adminconsent URL, or a Composio connection link with Consent on behalf of your organization ticked). The user then starts a fresh connection. Trim scopes if a user-consentable set would do.",
+      "escalation": "The customer admin checks Entra sign-in logs. Composio's runbook covers tenants where the app is missing from Enterprise apps and the request queue is empty.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s20",
+          "s32",
+          "s34"
+        ],
+        "quote": "AADSTS65001: The user or administrator has not consented to use the application with ID '<App-ID>' named '<Name-of-App>'."
+      }
+    },
+    {
+      "symptom": "AADSTS90094: <app> needs permission to access resources in your organization that only an admin can grant. Request an admin to grant permission to this app before you can use it.",
+      "cause": "AdminConsentRequired. Raised when risk-based step-up consent flags an unverified multitenant app asking for more than basic profile, or when tenant policy blocks the grant, and the admin consent workflow is off.",
+      "fix": "Publisher-verify the app. Ask the tenant admin to grant consent, or to enable the admin consent workflow (Consent and permissions → Admin consent settings → Users can request admin consent to apps they are unable to consent to: Yes) so users get a Request approval button.",
+      "escalation": "The customer's Entra admin; the audit log shows status reason \"Risky application detected\" for step-up blocks.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s16",
+          "s20",
+          "s10"
+        ],
+        "quote": "AADSTS90094 : <clientAppDisplayName> needs permission to access resources in your organization that only an admin can grant."
+      }
+    },
+    {
+      "symptom": "AADSTS900941: Administrator consent is required. App is considered risky. (AdminConsentRequiredDueToRiskyApp)",
+      "cause": "Entra rated the consent request as risky, typically a newly registered multitenant app without publisher verification.",
+      "fix": "Complete publisher verification. A customer admin can still review and approve the app in the meantime.",
+      "escalation": "Customer admin via Enterprise apps; Microsoft support only if the app is verified and still flagged.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s20",
+          "s2"
+        ],
+        "quote": "AADSTS900941: Administrator consent is required. App is considered risky. (AdminConsentRequiredDueToRiskyApp)"
+      }
+    },
+    {
+      "symptom": "AADSTS50194: Application '{appId}'({appName}) isn't configured as a multitenant application. Usage of the /common endpoint isn't supported for such applications.",
+      "cause": "The app is single-tenant while the Composio connection still uses the default issuer common.",
+      "fix": "Set the connection's issuer to your tenant ID, or switch the app to Accounts in any organizational directory if users outside your tenant must connect.",
+      "escalation": "Composio support if the issuer setting is not honored.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s10",
+          "s27",
+          "s35"
+        ],
+        "quote": "Usage of the /common endpoint isn't supported for such applications created after '{time}'."
+      }
+    },
+    {
+      "symptom": "AADSTS50020: User account '{email}' from identity provider '{idp}' does not exist in tenant '{tenant}' and cannot access the application.",
+      "cause": "A user from another company, or a personal Microsoft account, signs in to a single-tenant app or to a request pinned to your tenant ID.",
+      "fix": "Change Supported account types to multitenant (with personal accounts if needed) under Authentication, and leave the Composio issuer at common or organizations.",
+      "escalation": "Check signInAudience in the app manifest.",
+      "evidence": {
+        "level": "vendor",
+        "sourceIds": [
+          "s35",
+          "s10"
+        ],
+        "quote": "Microsoft returns AADSTS50020 when a user from an external identity provider hits a single-tenant app"
+      }
+    },
+    {
+      "symptom": "AADSTS7000222: InvalidClientSecretExpiredKeysProvided. All Microsoft connections stop refreshing at once.",
+      "cause": "The client secret in the Composio auth config has expired.",
+      "fix": "Create a new client secret in Entra, paste the Value into the Composio auth config, and retry. Reconnect any account that still fails.",
+      "escalation": "Composio support if refreshes keep failing with a valid secret.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s10",
+          "s11"
+        ],
+        "quote": "InvalidClientSecretExpiredKeysProvided - The provided client secret keys are expired."
+      }
+    },
+    {
+      "symptom": "AADSTS53003: BlockedByConditionalAccess, or AADSTS53000 DeviceNotCompliant, during connect or refresh.",
+      "cause": "A Conditional Access policy in the customer tenant blocks token issuance for this app, user, device or location.",
+      "fix": "The customer admin opens Entra sign-in logs, filters by the correlation ID, reads the Conditional Access tab, and adjusts the policy or the user meets its requirement. Then the user reconnects.",
+      "escalation": "Customer IT owns the policy; you cannot fix it from the app side.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s25",
+          "s10"
+        ],
+        "quote": "review the Microsoft Entra sign-in events to see which Conditional Access policy or policies applied and why"
+      }
+    },
+    {
+      "symptom": "Publisher verification fails with MPNAccountNotFoundOrNoAccess, MPNGlobalAccountNotFound or PublisherDomainMismatch.",
+      "cause": "The signed-in user lacks a Partner Center role, the ID is a partner location ID instead of the PGA, the app's tenant is not associated with the PGA, or the publisher domain does not match the Partner Center email domain.",
+      "fix": "Add the user to CPP Partner Admin or Account Admin, use the PGA Partner One ID, associate the app's tenant with the PGA in Partner Center, and align the publisher domain.",
+      "escalation": "Partner Center support. Community reports show tenant-association and stuck-verification cases that need a support ticket.",
+      "evidence": {
+        "level": "official",
+        "sourceIds": [
+          "s17",
+          "s41"
+        ],
+        "quote": "The Partner One ID you provided ( MPNID ) doesn't exist or you don't have access to it."
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "How long Partner Center verification takes",
+      "positions": [
+        {
+          "claim": "Typically three to five business days.",
+          "sourceIds": [
+            "s23"
+          ]
+        },
+        {
+          "claim": "A November 2026 forum post reports an enrollment stuck for about four weeks, blocking publisher verification.",
+          "sourceIds": [
+            "s40"
+          ]
+        }
+      ],
+      "takeaway": "Start enrollment first, expect about a week, and be ready to escalate through Partner Center support."
+    },
+    {
+      "topic": "Whether Mail.Read, Calendars.Read, Files.Read.All and Sites.Read.All need admin consent",
+      "positions": [
+        {
+          "claim": "The Graph permissions reference lists the delegated versions as AdminConsentRequired: No.",
+          "sourceIds": [
+            "s18"
+          ]
+        },
+        {
+          "claim": "The Microsoft-managed default consent policy excludes them from user consent, so users in those tenants need admin approval.",
+          "sourceIds": [
+            "s5",
+            "s38"
+          ]
+        }
+      ],
+      "takeaway": "The reference flag describes the permission; the tenant's consent policy decides. Treat these as admin-consent scopes for enterprise customers."
+    },
+    {
+      "topic": "Which Composio callback to register",
+      "positions": [
+        {
+          "claim": "Composio's Microsoft toolkit pages and Microsoft 365 guide show https://backend.composio.dev/api/v1/auth-apps/add as the default.",
+          "sourceIds": [
+            "s26",
+            "s33"
+          ]
+        },
+        {
+          "claim": "The white-labeling guide says to register https://backend.composio.dev/api/v3/toolkits/auth/callback and set it explicitly as oauth_redirect_uri.",
+          "sourceIds": [
+            "s29"
+          ]
+        }
+      ],
+      "takeaway": "Register whatever your auth config's oauth_redirect_uri says; registering both in Entra does no harm."
+    }
+  ],
+  "unknowns": [
+    "Whether Composio's managed Microsoft app is publisher verified, and its application ID. Composio does not publish the ID, so customer admins cannot pre-approve it by URL.",
+    "Which redirect URI the Composio dashboard prefills for Microsoft toolkits today; the docs show the v1 URL.",
+    "What share of customer tenants use the Microsoft-managed default consent setting versus the older allow-all setting or admin-only consent. Older tenants keep whatever setting they had.",
+    "The exact date the mail, calendar and chat exclusions reached every tenant. A community answer quotes an end-of-October 2025 start; the official page does not date it.",
+    "How long customer admins typically take to approve a consent request. No source measures it.",
+    "Whether Composio's Microsoft auth configs accept certificate credentials, which Microsoft recommends over client secrets for production.",
+    "Whether Microsoft's option to restrict a multitenant app to listed tenant IDs is generally available; Composio's guide mentions a tenant-access choice on the registration form.",
+    "The real spread of Partner Center verification times beyond Microsoft's three to five business days."
+  ],
+  "templates": [
+    {
+      "title": "Admin consent request for a customer's IT team",
+      "purpose": "Send with the admin-consent link when a customer tenant must approve your app.",
+      "body": "**Subject:** Approval request: <Product> for Microsoft 365 (Entra app <Application (client) ID>)\n\nHi <IT contact>,\n\n<Product> connects to Microsoft 365 on behalf of each signed-in user so our agent can <one-line job, e.g. draft replies and schedule meetings>. Your tenant's consent policy requires an administrator to approve the app once before users can connect.\n\n- **Publisher:** <Legal name> (Microsoft verified publisher: <yes/no>)\n- **Application (client) ID:** <GUID>\n- **Permission type:** Delegated only. The app acts as the signed-in user and cannot reach other mailboxes.\n- **Permissions requested:** see table below\n- **Data handling:** <retention, storage region, subprocessors incl. Composio>\n\n**How to approve (Cloud Application Administrator or Application Administrator):**\n1. Open <admin consent link>, sign in with an admin account in your tenant, review the permissions, and select Accept.\n2. Or: Entra admin center → Entra ID → Enterprise apps → All applications → <Product> → Security → Permissions → Grant admin consent.\n\nAfter approval, users connect from <Product> with their own accounts. You can revoke access at any time from Enterprise apps.\n\nContact: <name, email>"
+    },
+    {
+      "title": "Permission justification table",
+      "purpose": "Paste into the IT packet; one row per Graph permission registered on the app.",
+      "body": "| Permission (delegated) | Admin consent needed? | Feature that uses it | Data accessed | Why a smaller permission won't work |\n|---|---|---|---|---|\n| User.Read | No | Identify the connected user | Profile of the signed-in user | Required for sign-in |\n| offline_access | No | Keep the connection alive | Refresh token only | Needed so users don't re-sign in hourly |\n| Mail.Read | Yes under Microsoft's default policy | <e.g. summarize unread mail> | Signed-in user's mailbox | Mail.ReadBasic omits message bodies |\n| Mail.Send | No | <e.g. send approved drafts> | Sends as the signed-in user | <n/a> |\n| Calendars.ReadWrite | Yes under Microsoft's default policy | <e.g. book meetings> | Signed-in user's calendar | Calendars.Read cannot create events |\n| Files.Read | No | <e.g. read files the user picks> | Signed-in user's OneDrive | <n/a> |"
+    }
+  ],
+  "recentChanges": [
+    {
+      "date": "2024-06",
+      "change": "Microsoft began requiring new app registrations to live inside a directory (tenant); accounts without one are pointed to the Microsoft 365 Developer Program or an Azure signup.",
+      "sourceIds": [
+        "s39"
+      ]
+    },
+    {
+      "date": "2025-06-17",
+      "change": "Message center MC1097272 announced a Microsoft-managed app consent policy requiring admin consent for third-party apps that access files and sites (Files.Read.All, Sites.Read.All and related). Rollout ran mid-July to August 2025.",
+      "sourceIds": [
+        "s37",
+        "s38"
+      ]
+    },
+    {
+      "date": "2025-10",
+      "change": "The Microsoft-managed default consent policy expanded to require admin consent for mail, calendar, Teams chat and online meeting Graph permissions from the end of October 2025, then EAS, EWS, IMAP and POP from the end of November 2025. The official policy page now lists these exclusions.",
+      "sourceIds": [
+        "s36",
+        "s5"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "change": "The Microsoft 365 Developer Program began retiring legacy E5 sandboxes. New sandboxes stay free for eligible developers, need a billing account for verification, and renew every 60 days based on activity.",
+      "sourceIds": [
+        "s24"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Register an application in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s2",
+      "title": "Publisher verification overview",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s3",
+      "title": "Mark your app as publisher verified",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/mark-app-as-publisher-verified",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s4",
+      "title": "Configure how users consent to applications",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s5",
+      "title": "Manage app consent policies (Microsoft recommended current settings)",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s6",
+      "title": "Grant tenant-wide admin consent to an application",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/grant-admin-consent",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s7",
+      "title": "Configure the admin consent workflow",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-admin-consent-workflow",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s8",
+      "title": "Admin consent on the Microsoft identity platform",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-admin-consent",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s9",
+      "title": "Redirect URI (reply URL) best practices and limitations",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reply-url",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s10",
+      "title": "Microsoft Entra authentication and authorization error codes",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s11",
+      "title": "Add and manage application credentials in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s12",
+      "title": "Convert a single-tenant app to multitenant on Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/howto-convert-app-to-be-multi-tenant",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s13",
+      "title": "Refresh tokens in the Microsoft identity platform",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s14",
+      "title": "Developer guidance for Microsoft Entra Conditional Access",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-conditional-access-dev-guide",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s15",
+      "title": "Microsoft Graph throttling limits",
+      "url": "https://learn.microsoft.com/en-us/graph/throttling-limits",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s16",
+      "title": "Configure risk-based step-up consent",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-risk-based-step-up-consent",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s17",
+      "title": "Troubleshoot publisher verification",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/troubleshoot-publisher-verification",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s18",
+      "title": "Microsoft Graph permissions reference",
+      "url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s19",
+      "title": "User and admin consent types for developers",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/consent-types-developer",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s20",
+      "title": "Troubleshoot consent issues in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/entra/entra-id/app-integration/troubleshoot-consent-issues",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s21",
+      "title": "Error AADSTS50011 with OpenID authentication (redirect URI mismatch)",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50011-redirect-uri-mismatch",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s22",
+      "title": "Configure an app's publisher domain",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/howto-configure-publisher-domain",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s23",
+      "title": "Understand the verification process in Partner Center",
+      "url": "https://learn.microsoft.com/en-us/partner-center/enroll/understand-the-verification-process",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s24",
+      "title": "Microsoft 365 Developer Program updates: new sandbox options and retirement of legacy sandboxes (Nov 16, 2026)",
+      "url": "https://devblogs.microsoft.com/microsoft365dev/microsoft-365-developer-program-updates-new-sandbox-options-and-retirement-of-legacy-sandboxes/",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s25",
+      "title": "Troubleshoot sign-in problems with Conditional Access",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/troubleshoot-conditional-access",
+      "kind": "official",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s26",
+      "title": "Composio toolkit: Outlook",
+      "url": "https://docs.composio.dev/toolkits/outlook",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s27",
+      "title": "Composio toolkit: Microsoft Teams",
+      "url": "https://docs.composio.dev/toolkits/microsoft_teams",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s28",
+      "title": "Composio toolkit: OneDrive",
+      "url": "https://docs.composio.dev/toolkits/one_drive",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s29",
+      "title": "Composio: White-labeling authentication",
+      "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s30",
+      "title": "Composio: Managed app vs your own OAuth app",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s31",
+      "title": "Composio: Migrate from a managed app to your own app",
+      "url": "https://docs.composio.dev/docs/migration-guide/managed-to-own-app",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s32",
+      "title": "Composio: Fix \"Need admin approval\" when Composio is missing from Microsoft Entra",
+      "url": "https://composio.dev/auth/microsoft-admin-approval",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s33",
+      "title": "Composio: Connect Microsoft 365 using your own OAuth app",
+      "url": "https://composio.dev/auth/microsoft-365",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s34",
+      "title": "Nylas: Fix the need admin approval error",
+      "url": "https://developer.nylas.com/docs/cookbook/use-cases/build/fix-admin-approval-error/",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s35",
+      "title": "Nylas: Fix Microsoft AADSTS cross-tenant errors",
+      "url": "https://developer.nylas.com/docs/cookbook/use-cases/build/fix-aadsts-cross-tenant/",
+      "kind": "vendor",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s36",
+      "title": "Microsoft Q&A: Clarification on MC1163922",
+      "url": "https://learn.microsoft.com/en-us/answers/questions/5572742/clarification-on-mc1163922",
+      "kind": "community",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s37",
+      "title": "Office 365 for IT Pros: New Microsoft-managed app consent policy for files and sites (June 19, 2025)",
+      "url": "https://office365itpros.com/2025/06/19/app-consent-policy-user-app-consent/amp/",
+      "kind": "community",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s38",
+      "title": "Microsoft Q&A: Admin approval prompt for Sites.Read.All delegated scope",
+      "url": "https://learn.microsoft.com/en-us/answers/questions/5556903/admin-approval-prompt-for-sites-read-all-delegated",
+      "kind": "community",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s39",
+      "title": "Microsoft Q&A: Requirement to create all applications inside a directory",
+      "url": "https://learn.microsoft.com/en-us/answers/questions/1663127/question-regarding-notification-about-being-requir",
+      "kind": "community",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s40",
+      "title": "Microsoft Tech Community: AI Cloud Partner Program verification stuck (Nov 18, 2026)",
+      "url": "https://techcommunity.microsoft.com/discussions/partnercomplianceforum/verification/4574617",
+      "kind": "community",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "s41",
+      "title": "Microsoft Q&A: Request to associate Entra tenant with existing PGA",
+      "url": "https://learn.microsoft.com/en-us/answers/questions/5767987/request-to-associate-entra-tenant-with-existing-pg",
+      "kind": "community",
+      "accessed": "2026-12-29"
+    }
+  ]
+}

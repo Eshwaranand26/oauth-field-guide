@@ -1,0 +1,151 @@
+{
+  "items": [
+    {
+      "guide": "github",
+      "where": "composio.callback",
+      "claim": "Composio's GitHub toolkit page prints the legacy v1 callback (https://backend.composio.dev/api/v1/auth-apps/add), while the white-labeling guide says to register the v3 callback and set it as oauth_redirect_uri.",
+      "verdict": "confirmed",
+      "finding": "The GitHub toolkit setup steps still give the v1 URL as the Authorization callback URL. The white-labeling guide says to register https://backend.composio.dev/api/v3/toolkits/auth/callback, set the same URL as oauth_redirect_uri, and calls v1 a supported legacy callback that some toolkit defaults still use.",
+      "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication"
+    },
+    {
+      "guide": "github",
+      "where": "steps[2]",
+      "claim": "GitHub OAuth Apps and GitHub Apps both accept up to 10 callback URLs, and GitHub uses the first one when the request has no redirect_uri.",
+      "verdict": "confirmed",
+      "finding": "Creating an OAuth app and Registering a GitHub App both say you can enter up to 10 callback URLs. The OAuth authorization guide says that if redirect_uri is left out, GitHub sends users to the first callback URL in the app settings.",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "guide": "github",
+      "where": "gotchas[2]",
+      "claim": "From January 5, 2027, newly registered GitHub Apps and OAuth Apps only support expiring user tokens, with 8-hour access tokens and 6-month refresh tokens that work once.",
+      "verdict": "confirmed",
+      "finding": "The January 5, 2027 note appears on the OAuth authorization guide, Creating an OAuth app, Registering a GitHub App and Refreshing user access tokens, and says expiration can't be disabled at registration for those apps. The refresh docs give 8 hours and 6 months and say a used refresh token stops working; the OAuth guide words the refresh limit as six months without use. I could not find the changelog post that announced the date.",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
+    },
+    {
+      "guide": "github",
+      "where": "recentChanges[1]",
+      "claim": "A GitHub changelog post dated 2026-11-30 announced that from February 1, 2027 GitHub rejects authorization requests and callback URLs that contain a # fragment.",
+      "verdict": "confirmed",
+      "finding": "The changelog post exists, is dated November 30, 2026, and gives February 1, 2027 for rejecting redirect URIs with fragments, both in authorization requests and in new callback registrations. The same note is now on the OAuth authorization guide and the callback URL page.",
+      "url": "https://github.blog/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps"
+    },
+    {
+      "guide": "github",
+      "where": "gotchas[8]",
+      "claim": "Apps that had a single callback URL before August 3, 2026 have wildcard matching on for that URL until the developer turns it off.",
+      "verdict": "confirmed",
+      "finding": "The callback URL page says this and adds that it is why all OAuth apps created before that date have wildcard matching on, and it recommends turning it off. The August 14, 2026 changelog describes the same legacy behavior without a cutoff date.",
+      "url": "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-user-authorization-callback-url"
+    },
+    {
+      "guide": "github",
+      "where": "gotchas[3]",
+      "claim": "OAuth App and GitHub App user tokens count against the user's 5,000 requests per hour (15,000 under GitHub Enterprise Cloud conditions), with secondary limits of 900 points per minute per REST endpoint and 2,000 OAuth token requests per hour.",
+      "verdict": "confirmed",
+      "finding": "The REST rate limits page gives every figure, and the GHEC conditions match the guide: a GHEC-owned GitHub App, or for an OAuth App, GHEC ownership or approval plus the user's membership. The page says secondary limits can change without notice.",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+    },
+    {
+      "guide": "github",
+      "where": "gates[3]",
+      "claim": "A paid GitHub Marketplace plan needs an app owned by a verified-publisher organization with at least 100 installations (GitHub App) or 200 users (OAuth App).",
+      "verdict": "confirmed",
+      "finding": "The Marketplace listing requirements page states the verified-publisher rule and the 100-installation and 200-user minimums for paid apps.",
+      "url": "https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app"
+    },
+    {
+      "guide": "github",
+      "where": "paths[0].effort",
+      "claim": "Hands-on effort for the OAuth App path is 15 to 30 minutes.",
+      "verdict": "corrected",
+      "finding": "No source gives a figure; the range is the guide's judgment. The guide's own step times for this path (pick app type, register, callback, scopes, auth config, test) add up to 27 to 70 minutes, so 15 to 30 minutes is too low.",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "fix": "{\"range\":{\"min\":30,\"max\":70,\"unit\":\"minutes\"},\"basis\":\"judgment\",\"note\":\"Sum of this path's step times: one GitHub form, one Composio auth config, scope trimming and a test connection.\"}",
+      "applied": true,
+      "appliedNote": "Set the range to 27 to 70 minutes, the exact sum of the path's six step times, kept basis judgment, and rewrote the note to say it is that sum."
+    },
+    {
+      "guide": "microsoft",
+      "where": "gates[1].wait",
+      "claim": "Partner Center verification for the AI Cloud Partner Program takes 3 to 5 business days, and a request for more information restarts the clock.",
+      "verdict": "corrected",
+      "finding": "The Partner Center page says most cases take three to five business days, some checks take longer, and Verification Summary may show an ETA per check. It does not say a request for more information restarts the clock, only that quick replies help avoid delays. A forum thread from November 18, 2026 reports an enrollment stuck about four weeks, which matches the guide's conflict note.",
+      "url": "https://learn.microsoft.com/en-us/partner-center/enroll/understand-the-verification-process",
+      "fix": "Business days per Microsoft. Some checks take longer, and Verification Summary may show an ETA per check. Answer requests for more information quickly to avoid delays.",
+      "applied": true,
+      "appliedNote": "Replaced the unsupported 'restart the clock' line with the page's wording: most cases, some checks take longer, Verification Summary may show an ETA, and quick replies avoid delays."
+    },
+    {
+      "guide": "microsoft",
+      "where": "paths[0].effort",
+      "claim": "Hands-on effort for the single-tenant path is 30 to 90 minutes.",
+      "verdict": "corrected",
+      "finding": "No source gives a figure; the range is the guide's judgment. The guide's own step times for this path add up to about 70 to 165 minutes even without the agent-owned issuer step. The multi-tenant user-consent path has the same gap: its steps add up to about 3.5 to 8.7 hours against a stated 3 to 6.",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "fix": "{\"range\":{\"min\":1,\"max\":3,\"unit\":\"hours\"},\"basis\":\"judgment\",\"note\":\"Sum of this path's step times: portal registration, secret, permissions, Composio auth config, own-tenant admin consent and a test connection.\"}",
+      "applied": true,
+      "appliedNote": "Set the single-tenant range to 1 to 3 hours (step-time sum of about 70 to 165 minutes) and the multi-tenant user-consent range to 3.5 to 9 hours (sum of about 210 to 520 minutes), with notes saying each is the sum."
+    },
+    {
+      "guide": "microsoft",
+      "where": "steps[6].detail",
+      "claim": "Microsoft's default consent policy excludes Mail.Read, Mail.ReadWrite, Mail.ReadBasic, Calendars.*, Chat.Read, Chat.ReadWrite, OnlineMeetings.*, MailboxSettings.*, Contacts.ReadWrite, Tasks.*, People.Read and the Files/Sites .All scopes, while User.Read, Mail.Send, Files.Read, Files.ReadWrite and Contacts.Read stay user-consentable.",
+      "verdict": "corrected",
+      "finding": "The user-consentable half is right: none of those five scopes is on the list. The exclusion list is incomplete. The policy page (updated December 7, 2026) also excludes Mail.Read.Shared, Mail.ReadBasic.Shared, Mail.ReadWrite.Shared, MailboxItem.Read, MailBoxFolder.Read, MailBoxFolder.ReadWrite, Contacts.Read.Shared, Contacts.ReadWrite.Shared, and the Exchange Online EAS, EWS, IMAP and POP AccessAsUser.All permissions. gotchas[0] repeats the same short list.",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies",
+      "fix": "Then check the list against Microsoft's default-policy exclusions. Microsoft Graph: Files.Read.All, Files.ReadWrite.All, Sites.Read.All, Sites.ReadWrite.All, Mail.Read, Mail.ReadWrite, Mail.ReadBasic, Mail.Read.Shared, Mail.ReadBasic.Shared, Mail.ReadWrite.Shared, MailboxItem.Read, Calendars.Read, Calendars.ReadBasic, Calendars.ReadWrite, Calendars.Read.Shared, Calendars.ReadWrite.Shared, Chat.Read, Chat.ReadWrite, OnlineMeetings.Read, OnlineMeetings.ReadWrite, MailBoxFolder.Read, MailBoxFolder.ReadWrite, MailBoxSettings.Read, MailBoxSettings.ReadWrite, Contacts.ReadWrite, Contacts.Read.Shared, Contacts.ReadWrite.Shared, Tasks.Read, Tasks.Read.Shared, Tasks.ReadWrite, Tasks.ReadWrite.Shared, People.Read. Office 365 Exchange Online: EAS.AccessAsUser.All, EWS.AccessAsUser.All, IMAP.AccessAsUser.All, POP.AccessAsUser.All.",
+      "applied": true,
+      "appliedNote": "Replaced the short exclusion list in steps[6] and gotchas[0] with the full Microsoft Graph and Exchange Online list from the policy page."
+    },
+    {
+      "guide": "microsoft",
+      "where": "gotchas[5]",
+      "claim": "Refresh tokens issued to a confidential client last 90 days, and inactivity, password resets or admin revocation force the user to reconnect.",
+      "verdict": "corrected",
+      "finding": "The 90-day lifetime and self-replacement on use are right. Password resets mostly do not revoke confidential-client refresh tokens: the revocation table says they survive a user password change, SSPR, and admin resets in the Azure portal or Entra admin center. Only an admin reset in the Microsoft 365 admin center, or the user or an admin revoking tokens, revokes them. Email one-time-passcode users get 24 hours.",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens",
+      "fix": "For a confidential client such as Composio's backend, refresh tokens last 90 days (24 hours for email one-time-passcode users) and replace themselves on use. A user's own password change or SSPR does not revoke them. Expiry after 90 days unused (AADSTS700082), the user or an admin revoking sessions, or an admin password reset in the Microsoft 365 admin center forces a reconnect.",
+      "applied": true,
+      "appliedNote": "Rewrote the detail to match the revocation table: 24 hours for email OTP users, password change, SSPR and Azure portal or Entra admin center resets do not revoke, and an M365 admin center reset or token revocation does."
+    },
+    {
+      "guide": "microsoft",
+      "where": "requirements[2].detail",
+      "claim": "Client secrets last at most 24 months; Microsoft recommends under 12 months and prefers certificates for production.",
+      "verdict": "corrected",
+      "finding": "The 24-month cap and the under-12-month recommendation are on the page. The page (updated December 5, 2026) is stronger than 'prefers': it says client secrets \"should not be used in production environments\" and calls for certificates or federated credentials. Composio's Microsoft forms take a client secret, so the guide should state this trade-off plainly.",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials",
+      "fix": "Microsoft recommends under 12 months, and its credentials page says client secrets should not be used in production; it calls for certificates or federated credentials there. Composio's Microsoft forms take a client secret value, so keep the lifetime short and rotate on a schedule.",
+      "applied": true,
+      "appliedNote": "Replaced 'prefers certificates' with the page's statement that client secrets should not be used in production, and added the advice to keep secrets short-lived and rotate them."
+    },
+    {
+      "guide": "microsoft",
+      "where": "recentChanges[3]",
+      "claim": "On 2026-11-16 the Microsoft 365 Developer Program began retiring legacy E5 sandboxes; new sandboxes stay free for eligible developers, need a billing account for verification, and renew every 60 days based on development activity.",
+      "verdict": "confirmed",
+      "finding": "The Microsoft 365 Developer blog post dated November 16, 2026 says all of this. It gives no single retirement date: legacy subscriptions get one final 60-day renewal, and deletion dates come by email.",
+      "url": "https://devblogs.microsoft.com/microsoft365dev/microsoft-365-developer-program-updates-new-sandbox-options-and-retirement-of-legacy-sandboxes/"
+    },
+    {
+      "guide": "microsoft",
+      "where": "composio.callback",
+      "claim": "Composio's Outlook, Teams and OneDrive pages give the v1 callback as the default and offer managed OAuth, the white-labeling guide says to register v3, and Entra accepts enough Web redirect URIs to register both.",
+      "verdict": "confirmed",
+      "finding": "All three toolkit pages say to enter https://backend.composio.dev/api/v1/auth-apps/add on the Web platform and list Composio-managed OAuth as available. The white-labeling guide says to register the v3 callback and set it as oauth_redirect_uri. Entra allows up to 256 redirect URIs per app, or 100 if the app also signs in personal Microsoft accounts.",
+      "url": "https://docs.composio.dev/toolkits/outlook",
+      "fix": "Replace 'Entra accepts many Web redirect URIs per app' with 'Entra accepts up to 256 redirect URIs per app (100 if it also signs in personal Microsoft accounts)'."
+    },
+    {
+      "guide": "microsoft",
+      "where": "gates[2].trigger",
+      "claim": "Publisher verification matters for multitenant apps registered after November 8, 2020 that ask users in other tenants for more than sign-in and basic profile, because risk-based step-up consent, on by default, turns those user consents into admin requests.",
+      "verdict": "confirmed",
+      "finding": "The publisher verification overview gives the November 8, 2020 cutoff and the same conditions, and says users can't consent to most such unverified apps when step-up is on. The step-up page says it is enabled by default but changes behavior only in tenants where user consent is enabled.",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview"
+    }
+  ]
+}
