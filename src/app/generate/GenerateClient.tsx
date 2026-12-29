@@ -24,6 +24,8 @@ export function GenerateClient() {
 
   const run = useCallback(async (input: string, opts: { fresh?: boolean; force?: boolean } = {}) => {
     if (!input.trim()) return;
+    // The replaceState below changes useSearchParams; without this the auto-start effect would run a second request.
+    started.current = true;
     setRunning(true);
     setError(null);
     setCurated(null);
