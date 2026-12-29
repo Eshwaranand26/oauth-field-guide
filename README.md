@@ -5,6 +5,8 @@ Setup guides for creating your own OAuth app with a provider and getting it appr
 - Live: https://oauth-field-guide-steel.vercel.app
 - Source: https://github.com/Eshwaranand26/oauth-field-guide
 
+![The Google Workspace guide on its restricted-scopes path: a Heavy gate verdict with its sources, and your effort against Google's wait on one time scale](docs/google-guide.png)
+
 ## Try it in five minutes
 
 1. Open the **Google Workspace** guide and switch between its four paths. Internal-only use works the same day. Restricted Gmail scopes mean a paid third-party security assessment every year, and the guide shows where Google's own estimate and developer reports disagree.
@@ -61,7 +63,7 @@ A quote found on the page proves only that the page says it. Most of the errors 
 | Microsoft 365 ("Microsoft Outlook") | Light review / Formal review | 1 of 3 | 18 of 18 | 18s |
 | Slack ("Slack") | Formal review / Formal review ✓ | 1 of 4 | 16 of 16 | 13s |
 
-That is the third run. Across the three runs: tiers 1, 2 and 2 of 4; gate types 3, 7 and 5 of 15; quotes 50 of 54, 52 of 57 and 57 of 63. 
+That is the third run. Across the three runs: tiers 1, 2 and 2 of 4; gate types 3, 7 and 5 of 15; quotes 50 of 54, 52 of 57 and 57 of 63.
 
 The first run was the worst, and reading its drafts showed why. For "Gmail" the agent had taken documentation.arcserve.com, a backup vendor whose pages mention Gmail, as Google's official docs, and for "GitHub" it took `github.io`, so personal project sites counted as official GitHub documentation. It also read mostly setup pages and few review pages. The fix was a stricter domain picker (product families such as Gmail → google.com, no free-hosting domains, the domain name must match the app, otherwise ask for a website), a fourth search aimed at verification, security review and admin consent, and a prompt rule to check every gate type against the sources.
 
@@ -81,6 +83,7 @@ Runs 2 and 3 used the same code, and gate recall still moved from 7 to 5 dependi
 6. **Code checks the model's quotes.** The model must quote its source for every claim. Code, not the model, looks for that quote on the cited page and downgrades the claim to Unverified if it isn't there. "Unknown" is a valid answer for any estimate, and the UI shows it as unknown instead of a guess.
 7. **Free stack.** Gemini free tier (Flash, falling back to Flash-Lite when Flash is busy) and Tavily's free search tier. This keeps the demo free to run, at the cost of a weaker writer model, which the eval makes visible.
 8. **Composio specifics up front.** Every guide opens with "Do you need your own OAuth app yet?", because Composio's managed apps cover many cases and switching later forces every user to reconnect. Guides also flag the v1 vs v3 callback URL mismatch in Composio's docs, and the domain-verification problem for Google and Zoom, where you can't verify composio.dev as your own domain.
+9. **It reads like a printed manual.** Serif headings, one accent colour, no icons or images. The colour of a label carries meaning (tier, evidence level, wait), so nothing is decorative. The tokens and rules are in [DESIGN.md](DESIGN.md).
 
 ## Limits
 
@@ -128,4 +131,10 @@ src/app/            pages and the streaming /api/generate route
 
 ## How AI was used
 
-I built this with Claude Code. Research agents wrote the four library guides from a shared brief that's committed in `prompts/`. Separate agents fact-checked them and reviewed the Zoom draft. I read their output, sent corrections back, and kept a human decision on anything a developer would act on. The schema, the integrity checks, the quote checker and the eval exist because agent output needs checking before anyone relies on it, and the same applies to this README.
+I built this with Claude Code doing most of the work, and I want to be straight about the split.
+
+What I did: set the scope and the rules (free tiers only, every claim has to point to a page, the live agent never signs up for or submits anything), asked for competing agents to argue the main decisions before anything was built, got the Gemini and Tavily keys, set up the Vercel deploy, picked the visual direction from three options, and approved every push to `main`.
+
+What the agents did: Claude Code wrote the code. Research agents wrote the four library guides from the brief in `prompts/`. Separate agents fact-checked a sample of claims and reviewed the Zoom draft, and another confirmed each correction before it went into a guide.
+
+I did not check every claim by hand. That's why the checking is built into the repo instead of resting on my word: the schema and integrity check, the quote checker, `npm run reverify` and the eval. You can rerun all of them and get the numbers above.
