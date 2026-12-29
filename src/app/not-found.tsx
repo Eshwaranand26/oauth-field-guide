@@ -2,16 +2,16 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="space-y-4 py-16">
-      <h1 className="text-2xl font-semibold text-zinc-950">No guide here</h1>
-      <p className="max-w-xl text-zinc-700">
+    <div className="max-w-xl space-y-5 py-12">
+      <h1 className="rule-top pt-4 font-display text-4xl font-medium text-ink">No guide here</h1>
+      <p className="text-ink">
         This guide doesn&apos;t exist, or a generated draft has expired. You can generate a fresh one, or browse the library.
       </p>
-      <div className="flex gap-3 text-sm">
-        <Link href="/generate" className="rounded-lg bg-zinc-900 px-3 py-2 font-medium text-white hover:bg-zinc-700">
+      <div className="flex flex-wrap gap-3">
+        <Link href="/generate" className="inline-flex min-h-11 items-center rounded-sm bg-ink px-4 text-sm font-semibold text-on-accent transition-colors duration-120 hover:bg-accent-hover">
           Generate a guide
         </Link>
-        <Link href="/#library" className="rounded-lg px-3 py-2 text-zinc-800 ring-1 ring-zinc-300 hover:bg-white">
+        <Link href="/#library" className="inline-flex min-h-11 items-center rounded-sm border border-line-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-120 hover:bg-well">
           Browse the library
         </Link>
       </div>

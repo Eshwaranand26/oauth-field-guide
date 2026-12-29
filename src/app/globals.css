@@ -1,16 +1,134 @@
 @import "tailwindcss";
 
+/* Tokens for the Field Manual direction. DESIGN.md explains each one.
+   Tailwind's default colours, radii, shadows and type sizes are switched off,
+   so only these values exist. */
+@theme {
+  --color-*: initial;
+  --color-canvas: #f6f2ea;
+  --color-surface: #fffdf8;
+  --color-well: #efe8db;
+  --color-line: #ddd4c5;
+  --color-line-strong: #8a7e6d;
+  --color-ink: #221d16;
+  --color-ink-muted: #665d50;
+  --color-accent: #9a3412;
+  --color-accent-hover: #7c2d12;
+  --color-on-accent: #fffdf8;
+  --color-focus: #9a3412;
+  --color-success: #3d6634;
+  --color-warning: #835400;
+  --color-danger: #a3302a;
+  --color-info: #2f5d7c;
+  --color-tested: #1f5f50;
+
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5625rem;
+  --text-2xl--line-height: 1.25;
+  --text-2xl--letter-spacing: -0.005em;
+  --text-3xl: 1.9375rem;
+  --text-3xl--line-height: 1.15;
+  --text-3xl--letter-spacing: -0.01em;
+  --text-4xl: 2.4375rem;
+  --text-4xl--line-height: 1.1;
+  --text-4xl--letter-spacing: -0.015em;
+  --text-display: clamp(2.4375rem, 1.75rem + 2.3vw, 3.0625rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+
+  --tracking-label: 0.06em;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+
+  --container-page: 72rem;
+}
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html {
-  color-scheme: light;
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-feature-settings: "kern", "liga";
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-well);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    color: var(--color-ink-muted);
+  }
 }
 
-body {
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+@utility label-caps {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Section head rule: a 2px ink line, like a printed manual. */
+@utility rule-top {
+  border-top: 2px solid var(--color-ink);
+}
+
+/* "No source gives a number": a hatched bar instead of a guess. */
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, var(--color-line-strong) 0 1px, transparent 1px 6px);
 }
 
 :target {
@@ -18,14 +136,24 @@ body {
 }
 
 :target.flash {
-  animation: flash 1.6s ease-out;
+  animation: flash 1.6s var(--ease-standard);
 }
 
 @keyframes flash {
   from {
-    background-color: rgb(254 249 195);
+    background-color: var(--color-well);
   }
   to {
     background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

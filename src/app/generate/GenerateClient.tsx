@@ -93,16 +93,16 @@ export function GenerateClient() {
   const shareUrl = result ? `${typeof window !== "undefined" ? window.location.origin : ""}/g/${result.id}` : undefined;
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-950">Generate a guide for any app</h1>
-        <p className="max-w-2xl leading-relaxed text-zinc-700">
+    <div className="space-y-10">
+      <section className="space-y-5">
+        <h1 className="font-display text-display font-medium text-ink">Generate a guide for any app</h1>
+        <p className="max-w-prose text-lg text-ink">
           The agent finds the provider&apos;s developer docs, reads them along with outside reports, probes the live OAuth
           endpoints, and writes a draft. Every claim must quote the page it came from; claims whose quote can&apos;t be found on
           that page are marked Unverified before you see them.
         </p>
         <form
-          className="flex max-w-xl gap-2"
+          className="flex max-w-xl flex-col gap-2 sm:flex-row"
           onSubmit={(e) => {
             e.preventDefault();
             run(app);
@@ -112,11 +112,11 @@ export function GenerateClient() {
             value={app}
             onChange={(e) => setApp(e.target.value)}
             placeholder="App name or website, e.g. Calendly or docs.monday.com"
-            className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-[15px] outline-none focus:border-zinc-500"
+            className="min-h-11 flex-1 rounded-sm border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-ink"
           />
           <button
             disabled={running || !app.trim()}
-            className="rounded-lg bg-zinc-900 px-4 py-2.5 text-[15px] font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+            className="min-h-11 rounded-sm bg-ink px-5 py-2 text-base font-semibold text-on-accent transition-colors duration-120 hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted"
           >
             {running ? "Working…" : "Generate"}
           </button>
@@ -124,16 +124,16 @@ export function GenerateClient() {
       </section>
 
       {curated && (
-        <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-5 text-emerald-950">
-          <p>
+        <div role="status" className="border-l-2 border-success bg-surface p-5 text-ink">
+          <p className="max-w-prose">
             There is a library guide for this: <strong>{curated.name}</strong>. It was researched in more depth than a live draft and its quotes are re-checked against the live pages, so start
             there.
           </p>
-          <div className="mt-3 flex gap-3 text-sm">
-            <Link href={`/guides/${curated.slug}`} className="rounded-lg bg-emerald-800 px-3 py-1.5 font-medium text-white hover:bg-emerald-700">
+          <div className="mt-4 flex flex-wrap gap-3 text-sm">
+            <Link href={`/guides/${curated.slug}`} className="inline-flex min-h-11 items-center rounded-sm bg-ink px-4 font-semibold text-on-accent transition-colors duration-120 hover:bg-accent-hover">
               Open the library guide
             </Link>
-            <button onClick={() => run(app, { force: true })} className="rounded-lg px-3 py-1.5 text-emerald-900 ring-1 ring-emerald-400 hover:bg-emerald-100">
+            <button onClick={() => run(app, { force: true })} className="inline-flex min-h-11 items-center rounded-sm border border-line-strong bg-surface px-4 font-semibold text-ink transition-colors duration-120 hover:bg-well">
               Generate an agent draft anyway
             </button>
           </div>
@@ -141,27 +141,28 @@ export function GenerateClient() {
       )}
 
       {anyStarted && (
-        <section className="rounded-xl border border-zinc-200 bg-white p-5">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-semibold text-zinc-900">Agent progress</h2>
-            <span className="font-mono text-sm text-zinc-500">{elapsed.toFixed(1)}s</span>
+        <section aria-busy={running} className="rounded-sm border border-line bg-surface p-5 md:p-6">
+          <div className="rule-top mb-4 flex items-baseline justify-between pt-3">
+            <h2 className="font-display text-2xl font-medium text-ink">Agent progress</h2>
+            <span className="font-mono text-sm tabular-nums text-ink-muted">{elapsed.toFixed(1)}s</span>
           </div>
-          <ol className="space-y-3">
+          <ol className="space-y-4">
             {STAGES.map((s) => {
               const st = stages[s.id];
               return (
-                <li key={s.id}>
-                  <div className="flex items-center gap-2.5">
-                    <StatusDot status={st.status} />
-                    <span className={st.status === "waiting" ? "text-zinc-400" : "text-zinc-900"}>{s.label}</span>
-                    {st.detail && <span className="text-sm text-zinc-500">· {st.detail}</span>}
+                <li key={s.id} className="flex gap-3">
+                  <StatusDot status={st.status} />
+                  <div className="min-w-0 flex-1">
+                  <div>
+                    <span className={st.status === "waiting" ? "text-ink-muted" : st.status === "failed" ? "font-semibold text-danger" : "font-semibold text-ink"}>{s.label}</span>
+                    {st.detail && <span className="ml-2 font-mono text-xs text-ink-muted">· {st.detail}</span>}
                   </div>
                   {st.logs.length > 0 && (
-                    <ul className="ml-6 mt-1 space-y-0.5 text-[13px] text-zinc-500">
+                    <ul className="mt-2 space-y-1 border-l border-line pl-4 text-sm text-ink-muted">
                       {st.logs.slice(-8).map((l, i) => (
                         <li key={i} className="truncate">
                           {l.url ? (
-                            <a href={l.url} target="_blank" rel="noreferrer" className="hover:underline">
+                            <a href={l.url} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-ink hover:decoration-ink">
                               {l.text}
                             </a>
                           ) : (
@@ -172,6 +173,7 @@ export function GenerateClient() {
                       {st.logs.length > 8 && <li>…and {st.logs.length - 8} more</li>}
                     </ul>
                   )}
+                  </div>
                 </li>
               );
             })}
@@ -180,18 +182,18 @@ export function GenerateClient() {
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-900">
+        <div role="alert" className="max-w-prose border-l-2 border-danger bg-surface p-4 text-ink">
           {error}
         </div>
       )}
 
       {result && (
         <section className="space-y-6">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm text-zinc-700">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line py-3 text-sm text-ink-muted">
             {result.cachedAt ? (
               <span>
                 Showing a draft generated {result.cachedAt.slice(0, 10)}.{" "}
-                <button className="underline" onClick={() => run(app, { fresh: true })}>
+                <button className="font-semibold text-accent underline decoration-accent/30 underline-offset-2 hover:text-accent-hover hover:decoration-accent-hover" onClick={() => run(app, { fresh: true })}>
                   Run the agent again
                 </button>
               </span>
@@ -200,10 +202,10 @@ export function GenerateClient() {
                 {result.verified} claims matched their source; {result.downgraded} marked unverified.
               </span>
             )}
-            <span className="text-zinc-300">|</span>
+            <span aria-hidden className="text-line-strong">|</span>
             <span>
               Shareable link:{" "}
-              <Link href={`/g/${result.id}`} className="font-mono text-zinc-900 underline">
+              <Link href={`/g/${result.id}`} className="font-mono text-accent underline decoration-accent/30 underline-offset-2 hover:text-accent-hover hover:decoration-accent-hover">
                 /g/{result.id}
               </Link>
             </span>
@@ -216,8 +218,9 @@ export function GenerateClient() {
 }
 
 function StatusDot({ status }: { status: StageState["status"] }) {
-  if (status === "running") return <span className="h-3 w-3 animate-pulse rounded-full bg-sky-500" />;
-  if (status === "done") return <span className="h-3 w-3 rounded-full bg-emerald-500" />;
-  if (status === "failed") return <span className="h-3 w-3 rounded-full bg-red-500" />;
-  return <span className="h-3 w-3 rounded-full border border-zinc-300" />;
+  // Square markers, matching the tier labels. Running pulses; reduced motion keeps it still.
+  if (status === "running") return <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 animate-pulse bg-ink" />;
+  if (status === "done") return <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 bg-success" />;
+  if (status === "failed") return <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 bg-danger" />;
+  return <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 border border-line-strong" />;
 }

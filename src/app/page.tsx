@@ -16,40 +16,42 @@ export default function Home() {
   const draftToolkits = providers.filter((p) => !covered.has(p.id) && drafts.has(p.id)).reduce((n, p) => n + p.toolkits.length, 0);
 
   return (
-    <div className="space-y-16">
-      <section className="space-y-6">
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-zinc-950">
+    <div className="space-y-20">
+      <section className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-end">
+        <div className="space-y-6">
+        <h1 className="max-w-3xl font-display text-display font-medium text-ink">
           Get your own OAuth app approved, one provider at a time.
         </h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-zinc-700">
+        <p className="max-w-prose text-lg text-ink">
           Each guide says where to start, which review gates you will hit, how long the work and the waiting take, and which steps
           a coding agent can do for you. Claims link to the page they came from, and anything nobody could confirm is marked.
         </p>
-        <form action="/generate" className="flex max-w-xl gap-2">
+        <form action="/generate" className="flex max-w-xl flex-col gap-2 sm:flex-row">
           <input
             name="app"
             required
             placeholder="Any app name or website, e.g. Pipedrive or calendly.com"
-            className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-[15px] outline-none focus:border-zinc-500"
+            className="min-h-11 flex-1 rounded-sm border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-ink"
           />
-          <button className="rounded-lg bg-zinc-900 px-4 py-2.5 text-[15px] font-medium text-white hover:bg-zinc-700">
+          <button className="min-h-11 rounded-sm bg-ink px-5 py-2 text-base font-semibold text-on-accent transition-colors duration-120 hover:bg-accent-hover">
             Generate a guide
           </button>
         </form>
-        <p className="text-sm text-zinc-500">
+        </div>
+        <p className="rule-top max-w-prose pt-3 text-sm text-ink-muted">
           An agent searches the provider&apos;s docs, reads them, probes the live OAuth endpoints and writes a draft in about a
           minute. It then checks that every quote it used appears on the page it cites.
         </p>
       </section>
 
-      <section className="space-y-4">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-xl font-semibold text-zinc-950">Library guides</h2>
-          <Link href="/method" className="text-sm text-zinc-600 hover:text-zinc-950">
+      <section className="space-y-6">
+        <div className="rule-top flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3">
+          <h2 className="font-display text-3xl font-medium text-ink">Library guides</h2>
+          <Link href="/method" className="text-sm font-semibold text-accent underline decoration-accent/30 underline-offset-2 hover:text-accent-hover hover:decoration-accent-hover">
             How these were checked →
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
           {guides.map((g) => {
             const p = g.paths.find((x) => x.id === g.defaultPathId) ?? g.paths[0];
             const hardest = [...g.paths].sort(
@@ -60,33 +62,33 @@ export default function Home() {
               <Link
                 key={g.slug}
                 href={`/guides/${g.slug}`}
-                className="group rounded-xl border border-zinc-200 bg-white p-5 transition hover:border-zinc-400"
+                className="group block border-t border-line-strong pt-4 transition-colors duration-120 hover:border-ink"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-lg font-semibold text-zinc-950 group-hover:underline">{g.name}</h3>
-                    <p className="text-sm text-zinc-500">
+                    <h3 className="font-display text-2xl font-medium text-ink underline-offset-4 group-hover:underline">{g.name}</h3>
+                    <p className="text-sm text-ink-muted">
                       {g.category}
                       {toolkits > 1 && ` · one app covers ${toolkits} Composio toolkits`}
                     </p>
                   </div>
                   <TierBadge tier={hardest.tier} />
                 </div>
-                <p className="mt-3 text-[15px] leading-relaxed text-zinc-700">{p.verdict}</p>
-                <p className="mt-4 text-sm text-zinc-500">
-                  Default path: <span className="text-zinc-800">{p.label}</span>
+                <p className="mt-3 text-base text-ink">{p.verdict}</p>
+                <p className="mt-4 text-sm text-ink-muted">
+                  Default path: <span className="font-semibold text-ink">{p.label}</span>
                 </p>
-                <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+                <dl className="mt-3 grid grid-cols-2 gap-3 border-y border-line py-3 text-sm">
                   <div>
-                    <dt className="text-zinc-500">Your work</dt>
-                    <dd className="font-medium text-zinc-900">{formatEstimate(p.effort)}</dd>
+                    <dt className="text-ink-muted">Your work</dt>
+                    <dd className="font-mono text-ink">{formatEstimate(p.effort)}</dd>
                   </div>
                   <div>
-                    <dt className="text-zinc-500">Waiting on {g.name.split(" ")[0]}</dt>
-                    <dd className="font-medium text-zinc-900">{formatEstimate(p.wait)}</dd>
+                    <dt className="text-ink-muted">Waiting on {g.name.split(" ")[0]}</dt>
+                    <dd className={`font-mono ${p.wait.range && p.wait.range.max > 0 ? "text-warning" : "text-ink-muted"}`}>{formatEstimate(p.wait)}</dd>
                   </div>
                 </dl>
-                <p className="mt-3 text-sm text-zinc-500">
+                <p className="mt-3 text-sm text-ink-muted">
                   {g.paths.length} path{g.paths.length > 1 ? "s" : ""} · checked {g.checked.date}
                   {g.status === "generated-reviewed" && " · live-agent draft, corrected by a second agent"}
                 </p>
@@ -96,11 +98,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="library" className="space-y-5">
-        <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-zinc-950">Coverage of Composio&apos;s 100 auth guides</h2>
-          <p className="max-w-3xl leading-relaxed text-zinc-700">
-            <a className="underline decoration-zinc-300 hover:decoration-zinc-600" href={lib.source}>
+      <section id="library" className="space-y-6">
+        <div className="rule-top space-y-3 pt-3">
+          <h2 className="font-display text-3xl font-medium text-ink">Coverage of Composio&apos;s 100 auth guides</h2>
+          <p className="max-w-prose text-ink">
+            <a className="font-semibold text-accent underline decoration-accent/30 underline-offset-2 hover:text-accent-hover hover:decoration-accent-hover" href={lib.source}>
               composio.dev/auth
             </a>{" "}
             lists {lib.toolkits.length} toolkits (after dropping one troubleshooting page and two extra Slack pages). They need
@@ -113,35 +115,35 @@ export default function Home() {
             ))}
             . So the {guides.length} library guides above already cover {coveredToolkits} of the {lib.toolkits.length}.
           </p>
-          <p className="max-w-3xl text-sm text-zinc-500">
+          <p className="max-w-prose text-sm text-ink-muted">
             Sharing a client is the usual setup, not a rule. Some toolkits need more than the OAuth client, for example Google Ads
             and Microsoft Advertising also ask for a developer token. List fetched {lib.fetched}.
           </p>
         </div>
-        <div className="grid grid-cols-3 gap-3 text-sm">
-          <div className="rounded-lg border border-zinc-200 bg-white p-3">
-            <div className="text-2xl font-semibold text-emerald-700">{nGuide}</div>
-            <div className="text-zinc-600">provider apps with a library guide ({coveredToolkits} toolkits)</div>
+        <div className="grid divide-y divide-line border-y border-line text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="py-4 sm:pr-6">
+            <div className="font-display text-4xl font-medium text-success tabular-nums">{nGuide}</div>
+            <div className="mt-1 text-ink-muted">provider apps with a library guide ({coveredToolkits} toolkits)</div>
           </div>
-          <div className="rounded-lg border border-zinc-200 bg-white p-3">
-            <div className="text-2xl font-semibold text-amber-700">{nDraft}</div>
-            <div className="text-zinc-600">with an unreviewed agent draft ({draftToolkits} toolkits)</div>
+          <div className="py-4 sm:px-6">
+            <div className="font-display text-4xl font-medium text-warning tabular-nums">{nDraft}</div>
+            <div className="mt-1 text-ink-muted">with an unreviewed agent draft ({draftToolkits} toolkits)</div>
           </div>
-          <div className="rounded-lg border border-zinc-200 bg-white p-3">
-            <div className="text-2xl font-semibold text-zinc-900">{providers.length - nGuide - nDraft}</div>
-            <div className="text-zinc-600">not started: generate one in about a minute</div>
+          <div className="py-4 sm:pl-6">
+            <div className="font-display text-4xl font-medium text-ink tabular-nums">{providers.length - nGuide - nDraft}</div>
+            <div className="mt-1 text-ink-muted">not started: generate one in about a minute</div>
           </div>
         </div>
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-sm border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-zinc-500">
+            <thead className="border-b border-line-strong bg-well text-ink-muted">
               <tr>
-                <th className="px-4 py-2 font-medium">Provider app</th>
-                <th className="px-4 py-2 font-medium">Composio toolkits it serves</th>
-                <th className="px-4 py-2 font-medium text-right">Guide</th>
+                <th className="px-4 py-2 font-semibold">Provider app</th>
+                <th className="px-4 py-2 font-semibold">Composio toolkits it serves</th>
+                <th className="px-4 py-2 text-right font-semibold">Guide</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-line">
               {providers.map((p) => {
                 const g = covered.get(p.id);
                 const draft = drafts.get(p.id);
@@ -149,13 +151,13 @@ export default function Home() {
                 return (
                   <tr key={p.id} className="align-top">
                     <td className="px-4 py-2.5">
-                      <div className="font-medium text-zinc-900">{name}</div>
-                      {p.label && <div className="text-zinc-500">{p.label}</div>}
+                      <div className="font-semibold text-ink">{name}</div>
+                      {p.label && <div className="text-ink-muted">{p.label}</div>}
                     </td>
-                    <td className="px-4 py-2.5 text-zinc-600">
+                    <td className="px-4 py-2.5 text-ink-muted">
                       {p.toolkits.length > 1 ? (
                         <details>
-                          <summary className="cursor-pointer select-none">{p.toolkits.length} toolkits</summary>
+                          <summary className="cursor-pointer select-none text-ink">{p.toolkits.length} toolkits</summary>
                           <p className="mt-1 leading-relaxed">{p.toolkits.join(", ")}</p>
                         </details>
                       ) : (
@@ -164,17 +166,17 @@ export default function Home() {
                     </td>
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       {g ? (
-                        <Link href={`/guides/${g.slug}`} className="font-medium text-emerald-700 hover:underline">
+                        <Link href={`/guides/${g.slug}`} className="font-semibold text-success underline-offset-2 hover:underline">
                           Guide →
                         </Link>
                       ) : draft ? (
-                        <Link href={`/g/${draft.id}`} className="text-amber-700 hover:underline">
+                        <Link href={`/g/${draft.id}`} className="font-semibold text-warning underline-offset-2 hover:underline">
                           Agent draft →
                         </Link>
                       ) : (
                         <Link
                           href={`/generate?app=${encodeURIComponent(p.toolkits.length > 1 ? name : p.toolkits[0])}`}
-                          className="text-zinc-600 hover:text-zinc-950 hover:underline"
+                          className="text-accent underline decoration-accent/30 underline-offset-2 hover:text-accent-hover hover:decoration-accent-hover"
                         >
                           Generate
                         </Link>

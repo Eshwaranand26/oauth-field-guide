@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { loadGenerated } from "@/lib/store";
 import { GuideView } from "@/components/GuideView";
 import { TraceList } from "@/components/TraceList";
+import { linkClass } from "@/components/tones";
 
 export const dynamic = "force-dynamic";
 
@@ -21,20 +22,20 @@ export default async function GeneratedPage({ params }: PageProps<"/g/[id]">) {
     // Without shared storage (Upstash KV), a draft lives only on the server instance that made it.
     const name = id.replace(/-/g, " ");
     return (
-      <div className="mx-auto max-w-xl space-y-4 py-16 text-center">
-        <h1 className="text-2xl font-semibold text-zinc-950">This draft isn&apos;t saved on this server</h1>
-        <p className="text-zinc-700">
+      <div className="max-w-xl space-y-5 py-12">
+        <h1 className="rule-top pt-4 font-display text-4xl font-medium text-ink">This draft isn&apos;t saved on this server</h1>
+        <p className="text-ink">
           Agent drafts are kept for 14 days, but this deployment has no shared storage, so a link can reach a server that
           never saw the draft. Generating it again takes about a minute.
         </p>
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap gap-3">
           <Link
             href={`/generate?app=${encodeURIComponent(name)}`}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+            className="inline-flex min-h-11 items-center rounded-sm bg-ink px-4 text-sm font-semibold text-on-accent transition-colors duration-120 hover:bg-accent-hover"
           >
             Generate &ldquo;{name}&rdquo; again
           </Link>
-          <Link href="/#library" className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800">
+          <Link href="/#library" className="inline-flex min-h-11 items-center rounded-sm border border-line-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-120 hover:bg-well">
             Browse the library
           </Link>
         </div>
@@ -42,17 +43,17 @@ export default async function GeneratedPage({ params }: PageProps<"/g/[id]">) {
     );
   }
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <GuideView guide={stored.guide} />
-      <details className="rounded-xl border border-zinc-200 bg-white p-5">
-        <summary className="cursor-pointer font-semibold text-zinc-900">What the agent did ({stored.trace.length} events)</summary>
+      <details className="rounded-sm border border-line bg-surface p-5">
+        <summary className="cursor-pointer font-display text-xl font-medium text-ink">What the agent did ({stored.trace.length} events)</summary>
         <div className="mt-4">
           <TraceList trace={stored.trace} />
         </div>
       </details>
-      <p className="text-sm text-zinc-500">
+      <p className="font-mono text-sm text-ink-muted">
         Generated {stored.createdAt.slice(0, 16).replace("T", " ")} UTC.{" "}
-        <Link className="underline" href={`/generate?app=${encodeURIComponent(stored.guide.name)}&fresh=1`}>
+        <Link className={`font-sans font-semibold ${linkClass}`} href={`/generate?app=${encodeURIComponent(stored.guide.name)}&fresh=1`}>
           Run it again
         </Link>
       </p>

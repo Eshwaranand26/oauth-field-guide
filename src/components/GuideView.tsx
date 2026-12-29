@@ -5,6 +5,7 @@ import { evidenceCounts } from "@/lib/integrity";
 import { guideToMarkdown } from "@/lib/markdown";
 import { evidenceMeta, formatEstimate, phaseMeta, phaseOrder, tierMeta } from "@/lib/format";
 import { CopyButton, Ev, OwnerBadge, Section, TierBadge, TimeBars } from "./ui";
+import { evidenceTone } from "./tones";
 
 export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: string }) {
   // A path can be linked directly: /guides/google#path=p-restricted
@@ -28,35 +29,35 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
   const link = () => shareUrl ?? window.location.href.split("#")[0];
 
   return (
-    <article className="space-y-10">
+    <article className="space-y-12">
       {g.status === "generated" && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div role="note" className="border-l-2 border-warning bg-surface px-4 py-3 text-sm text-ink">
           <strong className="font-semibold">Draft written by an agent on {g.checked.date}. No person has reviewed it yet.</strong>{" "}
           Any claim whose quote wasn&apos;t found on a page the agent read is marked Unverified. Check those before you rely on them.
           {g.generation && (
-            <span className="block mt-1 text-amber-900/80">
+            <span className="mt-1 block font-mono text-xs text-ink-muted">
               {g.generation.searches} searches, {g.generation.pagesRead} pages read, {Math.round(g.generation.seconds)}s, model {g.generation.model}.
             </span>
           )}
         </div>
       )}
       {g.status === "generated-reviewed" && (
-        <div className="rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+        <div role="note" className="border-l-2 border-info bg-surface px-4 py-3 text-sm text-ink">
           The live agent wrote the first draft. A second agent then checked it against the sources and corrected it. The review log at the bottom lists every change, including what the first draft got wrong.
         </div>
       )}
 
       {/* Header */}
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <header className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
-            <p className="text-sm text-zinc-500">
+            <p className="font-display text-lg italic text-ink-muted">
               {g.category} ·{" "}
-              <a className="hover:underline" href={g.website} target="_blank" rel="noreferrer">
+              <a className="underline decoration-line-strong underline-offset-2 hover:text-ink hover:decoration-ink" href={g.website} target="_blank" rel="noreferrer">
                 {g.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
               </a>
             </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950">{g.name}</h1>
+            <h1 className="mt-1 font-display text-display font-medium text-ink">{g.name}</h1>
           </div>
           <div className="flex flex-wrap gap-2">
             <CopyButton label="Copy checklist" text={() => guideToMarkdown(g, path.id, "share", origin())} />
@@ -64,19 +65,19 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
             <CopyButton label="Copy link" text={() => `${link()}#path=${path.id}`} />
           </div>
         </div>
-        <p className="max-w-3xl text-lg leading-relaxed text-zinc-700">{g.summary}</p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-zinc-600">
+        <p className="max-w-prose text-lg text-ink">{g.summary}</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-3 text-sm text-ink-muted">
           <span>
             Checked {g.checked.date} by {g.checked.by === "human" ? "a person" : "an agent"}
           </span>
-          <span className="text-zinc-300">|</span>
+          <span aria-hidden className="text-line-strong">|</span>
           <span className="flex flex-wrap items-center gap-3">
             {total} claims:
             {(Object.keys(counts) as (keyof typeof counts)[])
               .filter((k) => counts[k] > 0)
               .map((k) => (
                 <span key={k} className="inline-flex items-center gap-1" title={evidenceMeta[k].blurb}>
-                  <span className={`h-2 w-2 rounded-full ${evidenceMeta[k].dot}`} />
+                  <span aria-hidden className={`h-2 w-2 rounded-full ${evidenceTone[k].dot}`} />
                   {counts[k]} {evidenceMeta[k].label.toLowerCase()}
                 </span>
               ))}
@@ -85,35 +86,35 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
       </header>
 
       {/* Do you need your own app */}
-      <section className="rounded-xl border border-zinc-200 bg-white p-5">
+      <section className="rounded-sm border border-line bg-surface p-5 md:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-semibold text-zinc-900">Do you need your own OAuth app yet?</h2>
-          <span className="text-sm text-zinc-500">
+          <h2 className="font-display text-xl font-medium text-ink">Do you need your own OAuth app yet?</h2>
+          <span className="text-sm text-ink-muted">
             Composio managed app:{" "}
-            <strong className="font-medium text-zinc-800">
+            <strong className="font-semibold text-ink">
               {g.composio.managedApp === "yes" ? "available" : g.composio.managedApp === "no" ? "not offered" : "unknown"}
             </strong>
           </span>
         </div>
-        <p className="mt-2 text-zinc-700 leading-relaxed">
+        <p className="mt-2 max-w-prose text-ink">
           {g.composio.advice} <Ev e={g.composio.evidence} sources={g.sources} />
         </p>
-        <div className="mt-4 rounded-lg bg-zinc-50 p-3 text-sm">
+        <div className="mt-4 rounded-sm bg-well p-4 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-zinc-600">Callback URL to register:</span>
-            <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[13px] ring-1 ring-zinc-200">{g.composio.callback.url}</code>
+            <span className="text-ink-muted">Callback URL to register:</span>
+            <code className="break-all rounded-sm border border-line bg-surface px-1.5 py-0.5 font-mono text-sm text-ink">{g.composio.callback.url}</code>
             <CopyButton label="Copy" text={g.composio.callback.url} />
           </div>
-          <p className="mt-2 text-zinc-600">{g.composio.callback.instruction}</p>
+          <p className="mt-2 text-ink-muted">{g.composio.callback.instruction}</p>
           {g.composio.callback.legacy && (
-            <p className="mt-1 text-zinc-500">
-              Older docs still show <code className="font-mono text-[12px]">{g.composio.callback.legacy}</code>. Use whichever your
+            <p className="mt-1 text-ink-muted">
+              Older docs still show <code className="break-all font-mono text-xs text-ink">{g.composio.callback.legacy}</code>. Use whichever your
               auth config shows, character for character.
             </p>
           )}
         </div>
         {g.composio.notes?.length ? (
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-600">
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-muted marker:text-line-strong">
             {g.composio.notes.map((n, i) => (
               <li key={i}>{n}</li>
             ))}
@@ -130,28 +131,28 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
               role="tab"
               aria-selected={p.id === path.id}
               onClick={() => choose(p.id)}
-              className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                p.id === path.id ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-500"
+              className={`min-h-11 rounded-sm border px-3 py-2 text-left text-sm transition-colors duration-120 ${
+                p.id === path.id ? "border-ink bg-ink text-on-accent" : "border-line-strong bg-surface text-ink hover:border-ink"
               }`}
             >
-              <span className="block font-medium">{p.label}</span>
-              <span className={`block text-xs ${p.id === path.id ? "text-zinc-300" : "text-zinc-500"}`}>
+              <span className="block font-semibold">{p.label}</span>
+              <span className={`block text-xs ${p.id === path.id ? "text-on-accent/80" : "text-ink-muted"}`}>
                 {tierMeta[p.tier].label} · wait {formatEstimate(p.wait)}
               </span>
             </button>
           ))}
         </div>
-        <p className="mt-3 text-sm text-zinc-500">{path.whenToPick}</p>
+        <p className="mt-3 max-w-prose text-sm text-ink-muted">{path.whenToPick}</p>
 
-        <div className="mt-5 grid gap-6 rounded-xl border border-zinc-200 bg-white p-5 lg:grid-cols-[1fr_1.1fr]">
+        <div className="mt-6 grid gap-8 rounded-sm border border-line bg-surface p-5 md:p-6 lg:grid-cols-[1fr_1.1fr]">
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <TierBadge tier={path.tier} size="md" />
               <Ev e={path.evidence} sources={g.sources} />
             </div>
-            <p className="text-lg font-medium leading-snug text-zinc-900">{path.verdict}</p>
-            <p className="text-sm text-zinc-600">
-              <span className="font-medium text-zinc-800">Start this first:</span> {path.longPole}
+            <p className="font-display text-2xl font-medium text-ink">{path.verdict}</p>
+            <p className="text-sm text-ink-muted">
+              <span className="font-semibold text-ink">Start this first:</span> {path.longPole}
             </p>
           </div>
           <div className="space-y-3">
@@ -162,24 +163,24 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
       </Section>
 
       {gates.length > 0 && (
-        <Section title="Approval gates on this path" aside={<span className="text-sm text-zinc-500">{gates.length} gate{gates.length > 1 ? "s" : ""}</span>}>
+        <Section title="Approval gates on this path" aside={<span className="font-mono text-sm text-ink-muted">{gates.length} gate{gates.length > 1 ? "s" : ""}</span>}>
           <div className="grid gap-3 md:grid-cols-2">
             {gates.map((x) => (
-              <div key={x.id} className="rounded-lg border border-zinc-200 bg-white p-4">
+              <div key={x.id} className="rounded-sm border border-line bg-surface p-4">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-medium text-zinc-900">{x.name}</h3>
-                  <span className="whitespace-nowrap text-sm tabular-nums text-zinc-600">{formatEstimate(x.wait)}</span>
+                  <h3 className="font-semibold text-ink">{x.name}</h3>
+                  <span className={`whitespace-nowrap font-mono text-sm tabular-nums ${x.wait?.range && x.wait.range.max > 0 ? "text-warning" : "text-ink-muted"}`}>{formatEstimate(x.wait)}</span>
                 </div>
-                <p className="mt-1 text-sm text-zinc-600">{x.trigger}</p>
+                <p className="mt-1 text-sm text-ink-muted">{x.trigger}</p>
                 {x.requires.length > 0 && (
-                  <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-zinc-700">
+                  <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-ink marker:text-line-strong">
                     {x.requires.map((r, i) => (
                       <li key={i}>{r}</li>
                     ))}
                   </ul>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                  {x.cost && <span className="text-zinc-700">Cost: {x.cost}</span>}
+                  {x.cost && <span className="text-ink">Cost: {x.cost}</span>}
                   <Ev e={x.evidence} sources={g.sources} />
                 </div>
               </div>
@@ -191,13 +192,13 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
       <Checklist guide={g} steps={steps} pathId={path.id} />
 
       {(reqs.length > 0 || g.gotchas.length > 0) && (
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className="grid gap-12 lg:grid-cols-2">
           {reqs.length > 0 && (
             <Section title="Have these ready before you submit">
               <ul className="space-y-3">
                 {reqs.map((r, i) => (
                   <li key={i} className="text-sm">
-                    <span className="font-medium text-zinc-900">{r.item}.</span> <span className="text-zinc-700">{r.detail}</span>{" "}
+                    <span className="font-semibold text-ink">{r.item}.</span> <span className="text-ink">{r.detail}</span>{" "}
                     <Ev e={r.evidence} sources={g.sources} />
                   </li>
                 ))}
@@ -212,13 +213,13 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
                   .map((x, i) => (
                     <li key={i} className="text-sm">
                       <span
-                        className={`mr-2 inline-block rounded px-1.5 py-0.5 text-[11px] font-medium ${
-                          x.severity === "blocker" ? "bg-rose-100 text-rose-800" : x.severity === "warning" ? "bg-amber-100 text-amber-900" : "bg-zinc-100 text-zinc-700"
+                        className={`mr-2 inline-block font-mono text-xs font-semibold ${
+                          x.severity === "blocker" ? "text-danger" : x.severity === "warning" ? "text-warning" : "text-ink-muted"
                         }`}
                       >
                         {x.severity}
                       </span>
-                      <span className="font-medium text-zinc-900">{x.title}.</span> <span className="text-zinc-700">{x.detail}</span>{" "}
+                      <span className="font-semibold text-ink">{x.title}.</span> <span className="text-ink">{x.detail}</span>{" "}
                       <Ev e={x.evidence} sources={g.sources} />
                     </li>
                   ))}
@@ -230,23 +231,23 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
 
       {g.blockers.length > 0 && (
         <Section title="If you get stuck">
-          <div className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
+          <div className="divide-y divide-line rounded-sm border border-line bg-surface">
             {g.blockers.map((b, i) => (
               <details key={i} className="group p-4">
                 <summary className="cursor-pointer list-none">
-                  <span className="font-mono text-[13px] text-rose-700">{b.symptom}</span>
-                  <span className="ml-2 text-xs text-zinc-400 group-open:hidden">show fix</span>
+                  <span className="font-mono text-sm text-danger">{b.symptom}</span>
+                  <span className="ml-2 text-xs text-accent underline underline-offset-2 group-open:hidden">show fix</span>
                 </summary>
-                <div className="mt-2 space-y-1 text-sm text-zinc-700">
+                <div className="mt-3 max-w-prose space-y-1 text-sm text-ink">
                   <p>
-                    <span className="font-medium text-zinc-900">Why:</span> {b.cause}
+                    <span className="font-semibold text-ink">Why:</span> {b.cause}
                   </p>
                   <p>
-                    <span className="font-medium text-zinc-900">Fix:</span> {b.fix}
+                    <span className="font-semibold text-ink">Fix:</span> {b.fix}
                   </p>
                   {b.escalation && (
                     <p>
-                      <span className="font-medium text-zinc-900">If that fails:</span> {b.escalation}
+                      <span className="font-semibold text-ink">If that fails:</span> {b.escalation}
                     </p>
                   )}
                   <Ev e={b.evidence} sources={g.sources} />
@@ -261,17 +262,17 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
         <Section title="Where sources disagree">
           <div className="space-y-4">
             {g.conflicts.map((c, i) => (
-              <div key={i} className="rounded-lg border border-zinc-200 bg-white p-4">
-                <h3 className="font-medium text-zinc-900">{c.topic}</h3>
+              <div key={i} className="rounded-sm border border-line bg-surface p-4">
+                <h3 className="font-semibold text-ink">{c.topic}</h3>
                 <ul className="mt-2 space-y-1.5 text-sm">
                   {c.positions.map((p, j) => (
                     <li key={j} className="flex gap-2">
-                      <span className="text-zinc-700">&ldquo;{p.claim}&rdquo;</span>
+                      <span className="font-display text-base italic text-ink">&ldquo;{p.claim}&rdquo;</span>
                       <span className="whitespace-nowrap">
                         {p.sourceIds.map((id) => {
                           const s = g.sources.find((x) => x.id === id);
                           return (
-                            <a key={id} href={`#src-${id}`} className="ml-1 text-xs text-zinc-500 hover:text-zinc-900" title={s?.title}>
+                            <a key={id} href={`#src-${id}`} className="ml-1 font-mono text-xs text-accent hover:text-accent-hover" title={s?.title}>
                               {s ? `${s.kind} · ${id}` : id}
                             </a>
                           );
@@ -280,8 +281,8 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-sm text-zinc-600">
-                  <span className="font-medium text-zinc-800">What to plan for:</span> {c.takeaway}
+                <p className="mt-3 border-t border-line pt-2 text-sm text-ink-muted">
+                  <span className="font-semibold text-ink">What to plan for:</span> {c.takeaway}
                 </p>
               </div>
             ))}
@@ -293,16 +294,16 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
         <Section title="Drafts an agent can fill in">
           <div className="space-y-3">
             {g.templates.map((t, i) => (
-              <details key={i} className="rounded-lg border border-zinc-200 bg-white p-4">
+              <details key={i} className="rounded-sm border border-line bg-surface p-4">
                 <summary className="cursor-pointer">
-                  <span className="font-medium text-zinc-900">{t.title}</span>
-                  <span className="ml-2 text-sm text-zinc-500">{t.purpose}</span>
+                  <span className="font-semibold text-ink">{t.title}</span>
+                  <span className="ml-2 text-sm text-ink-muted">{t.purpose}</span>
                 </summary>
                 <div className="mt-3">
                   <div className="mb-2">
                     <CopyButton label="Copy draft" text={t.body} />
                   </div>
-                  <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded bg-zinc-50 p-3 font-mono text-[12.5px] leading-relaxed text-zinc-800">
+                  <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-sm bg-well p-4 font-mono text-xs leading-relaxed text-ink">
                     {t.body}
                   </pre>
                 </div>
@@ -312,33 +313,33 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
         </Section>
       ) : null}
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-12 lg:grid-cols-2">
         <Section title="What we tested ourselves">
           {g.tests?.length ? (
             <ul className="space-y-3 text-sm">
               {g.tests.map((t) => (
                 <li key={t.id}>
-                  <span className="font-mono text-xs text-zinc-400">{t.id}</span> <span className="font-medium text-zinc-900">{t.what}</span>{" "}
-                  <span className="text-zinc-500">
+                  <span className="font-mono text-xs text-tested">{t.id}</span> <span className="font-semibold text-ink">{t.what}</span>{" "}
+                  <span className="text-ink-muted">
                     ({t.method.replace("-", " ")}, {t.date})
                   </span>
-                  <p className="text-zinc-700">{t.result}</p>
+                  <p className="text-ink">{t.result}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-zinc-600">Nothing yet. Every claim on this page rests on the sources listed below.</p>
+            <p className="text-sm text-ink-muted">Nothing yet. Every claim on this page rests on the sources listed below.</p>
           )}
         </Section>
         <Section title="What we could not verify">
           {g.unknowns.length ? (
-            <ul className="list-disc space-y-1.5 pl-5 text-sm text-zinc-700">
+            <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink marker:text-danger">
               {g.unknowns.map((u, i) => (
                 <li key={i}>{u}</li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-zinc-600">No open questions recorded.</p>
+            <p className="text-sm text-ink-muted">No open questions recorded.</p>
           )}
         </Section>
       </div>
@@ -349,12 +350,12 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
             {[...g.recentChanges]
               .sort((a, b) => b.date.localeCompare(a.date))
               .map((c, i) => (
-                <li key={i} className="grid grid-cols-[6.5rem_1fr] gap-3">
-                  <span className="font-mono text-xs leading-5 text-zinc-500">{c.date}</span>
-                  <span className="text-zinc-700">
+                <li key={i} className="grid grid-cols-[6.5rem_1fr] gap-3 border-b border-line pb-2 last:border-b-0">
+                  <span className="font-mono text-xs leading-5 text-ink-muted">{c.date}</span>
+                  <span className="text-ink">
                     {c.change}{" "}
                     {c.sourceIds.map((id) => (
-                      <a key={id} href={`#src-${id}`} className="font-mono text-[11px] text-zinc-400 hover:text-zinc-800">
+                      <a key={id} href={`#src-${id}`} className="mr-1 font-mono text-xs text-accent hover:text-accent-hover">
                         {id}
                       </a>
                     ))}
@@ -367,9 +368,9 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
 
       {g.reviewLog?.length ? (
         <Section title="Review log: what the reviewer changed in the agent's draft">
-          <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-sm border border-line bg-surface">
             <table className="w-full text-left text-sm">
-              <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500">
+              <thead className="label-caps border-b border-line-strong bg-well text-ink-muted">
                 <tr>
                   <th className="px-3 py-2">Field</th>
                   <th className="px-3 py-2">Agent said</th>
@@ -377,21 +378,21 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
                   <th className="px-3 py-2">Type</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 align-top">
+              <tbody className="divide-y divide-line align-top">
                 {g.reviewLog.map((r, i) => (
                   <tr key={i}>
-                    <td className="px-3 py-2 font-medium text-zinc-900">{r.field}</td>
-                    <td className="px-3 py-2 text-zinc-600">{r.agentSaid}</td>
-                    <td className="px-3 py-2 text-zinc-800">
+                    <td className="px-3 py-2 font-mono text-xs text-ink">{r.field}</td>
+                    <td className="px-3 py-2 text-ink-muted">{r.agentSaid}</td>
+                    <td className="px-3 py-2 text-ink">
                       {r.corrected}{" "}
                       {r.sourceIds.map((id) => (
-                        <a key={id} href={`#src-${id}`} className="font-mono text-[11px] text-zinc-400">
+                        <a key={id} href={`#src-${id}`} className="mr-1 font-mono text-xs text-accent hover:text-accent-hover">
                           {id}
                         </a>
                       ))}
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${r.errorType === "confirmed" ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
+                      <span className={`font-mono text-xs font-semibold ${r.errorType === "confirmed" ? "text-success" : "text-danger"}`}>
                         {r.errorType}
                       </span>
                     </td>
@@ -406,13 +407,13 @@ export function GuideView({ guide: g, shareUrl }: { guide: Guide; shareUrl?: str
       <Section id="sources" title="Sources">
         <ol className="space-y-1.5 text-sm">
           {g.sources.map((s) => (
-            <li key={s.id} id={`src-${s.id}`} className="scroll-mt-24 target:bg-yellow-50">
-              <span className="mr-2 font-mono text-xs text-zinc-400">{s.id}</span>
-              <span className="mr-2 rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] text-zinc-600">{s.kind}</span>
-              <a href={s.url} target="_blank" rel="noreferrer" className="text-zinc-800 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-800">
+            <li key={s.id} id={`src-${s.id}`} className="flash scroll-mt-24 py-0.5 target:bg-well">
+              <span className="mr-2 inline-block w-8 font-mono text-xs text-accent">{s.id}</span>
+              <span className="mr-2 text-xs italic text-ink-muted">{s.kind}</span>
+              <a href={s.url} target="_blank" rel="noreferrer" className="text-ink underline decoration-line-strong underline-offset-2 hover:decoration-ink">
                 {s.title}
               </a>
-              <span className="ml-2 text-xs text-zinc-400">read {s.accessed}</span>
+              <span className="ml-2 font-mono text-xs text-ink-muted">read {s.accessed}</span>
             </li>
           ))}
         </ol>
@@ -429,10 +430,10 @@ function EstimateNotes({ items }: { items: [string, Guide["paths"][number]["effo
   const notes = items.filter(([, e]) => e.note || e.basis !== "sourced");
   if (!notes.length) return null;
   return (
-    <ul className="space-y-1 text-xs text-zinc-500">
+    <ul className="space-y-1 text-xs text-ink-muted">
       {notes.map(([label, e]) => (
         <li key={label}>
-          <span className="font-medium text-zinc-600">{label}:</span>{" "}
+          <span className="font-semibold text-ink">{label}:</span>{" "}
           {e.basis === "unknown" ? "No source gives a number we trust." : e.basis === "judgment" ? "Our estimate, not a published figure." : ""}{" "}
           {e.note}
         </li>
@@ -465,53 +466,53 @@ function Checklist({ guide: g, steps, pathId }: { guide: Guide; steps: Step[]; p
       id="steps"
       title="Step by step"
       aside={
-        <span className="text-sm text-zinc-500">
+        <span className="font-mono text-sm text-ink-muted">
           {finished}/{steps.length} done · agent can do {byOwner.agent}, drafts {byOwner.both}, you do {byOwner.you}
         </span>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         {phaseOrder.map((ph) => {
           const inPhase = steps.filter((s) => s.phase === ph);
           if (!inPhase.length) return null;
           return (
             <div key={ph}>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">{phaseMeta[ph]}</h3>
-              <ul className="space-y-2">
+              <h3 className="label-caps mb-2 text-accent">{phaseMeta[ph]}</h3>
+              <ul className="divide-y divide-line border-y border-line">
                 {inPhase.map((s) => (
-                  <li key={s.id} className={`rounded-lg border bg-white p-4 ${done[s.id] ? "border-zinc-200 opacity-60" : "border-zinc-200"}`}>
+                  <li key={s.id} className={`py-4 transition-opacity duration-200 ${done[s.id] ? "opacity-60" : ""}`}>
                     <div className="flex gap-3">
                       <input
                         type="checkbox"
                         checked={!!done[s.id]}
                         onChange={() => toggle(s.id)}
-                        className="mt-1 h-4 w-4 shrink-0 accent-zinc-900"
+                        className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-ink"
                         aria-label={`Mark "${s.title}" done`}
                       />
-                      <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="min-w-0 max-w-3xl flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-zinc-900">{s.title}</span>
+                          <span className={`font-semibold text-ink ${done[s.id] ? "line-through decoration-line-strong" : ""}`}>{s.title}</span>
                           <OwnerBadge owner={s.owner} />
-                          {s.time && <span className="text-xs text-zinc-500">{formatEstimate({ range: s.time, basis: "judgment" })}</span>}
+                          {s.time && <span className="font-mono text-xs text-ink-muted">{formatEstimate({ range: s.time, basis: "judgment" })}</span>}
                         </div>
-                        <p className="text-sm leading-relaxed text-zinc-700">{s.detail}</p>
+                        <p className="text-sm text-ink">{s.detail}</p>
                         {(s.agentPart || s.humanPart) && (
                           <div className="grid gap-1 text-sm sm:grid-cols-2 sm:gap-4">
                             {s.agentPart && (
-                              <p className="text-indigo-900/90">
-                                <span className="font-medium">Agent:</span> {s.agentPart}
+                              <p className="text-ink">
+                                <span className="font-semibold text-tested">Agent:</span> {s.agentPart}
                               </p>
                             )}
                             {s.humanPart && (
-                              <p className="text-zinc-800">
-                                <span className="font-medium">You:</span> {s.humanPart}
+                              <p className="text-ink">
+                                <span className="font-semibold">You:</span> {s.humanPart}
                               </p>
                             )}
                           </div>
                         )}
                         <div className="flex flex-wrap items-center gap-3">
                           {s.link && (
-                            <a href={s.link} target="_blank" rel="noreferrer" className="text-sm text-sky-700 hover:underline">
+                            <a href={s.link} target="_blank" rel="noreferrer" className="text-sm font-semibold text-accent underline decoration-accent/30 underline-offset-2 hover:text-accent-hover hover:decoration-accent-hover">
                               Open {hostLabel(s.link)} ↗
                             </a>
                           )}
